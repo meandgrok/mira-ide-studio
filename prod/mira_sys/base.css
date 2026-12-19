@@ -1,0 +1,10 @@
+/* mira base: the page sheet every mira page wears, in the preview and in the baked flat HTML.
+   Linked after the DEVOPS www sheets and before the coat (styles/<env>.css), so a coat can still
+   change anything here. The flat-HTML export must copy this file next to each page and link it the same way. */
+
+/* no fake line break at the top: the page's first child, and the first thing down a chain of
+   first-child divs ({{div:...}} wrappers), keep no top margin (it would collapse through the wrapper) */
+#browserWindow > :first-child,
+#browserWindow > div:first-child > :first-child,
+#browserWindow > div:first-child > div:first-child > :first-child,
+#browserWindow > div:first-child > div:first-child > div:first-child > :first-child { margin-top: 0; }

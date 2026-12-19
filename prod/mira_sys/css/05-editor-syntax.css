@@ -1,0 +1,263 @@
+/* mira.ide - 05-editor-syntax. Lifted from the original MIRA host sheet mira.css lines 453-714, unscoped. */
+/* =====================================================================
+   PANELS  - headers / markdown / css / letter
+   ===================================================================== */
+#readmePage {
+  gap: var(--mira-gap);
+}
+.readme-pane {
+  gap: 0;
+}
+.readme-pane-bar,
+.readme-pane.is-yaml .readme-pane-bar,
+.readme-pane.is-md .readme-pane-bar,
+.readme-pane.is-css .readme-pane-bar,
+#readmePage label {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  font-weight: 400;
+  /* Silkscreen's lowercase are small caps: "headers · shell" reads as small caps */
+  text-transform: lowercase;
+  letter-spacing: 0.1em;
+  color: var(--mira-dim);
+  background: var(--mira-panel);
+  border: 1px solid var(--mira-edge);
+  border-bottom: 0;
+  padding: 4px var(--mira-pad) 3px;
+  min-height: 0;
+}
+.readme-letter-label,
+.readme-coat-label {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  color: var(--mira-dim);
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+}
+
+/* plain textareas (before CodeMirror loads, and the letter / help leafs) */
+.librarian-letter,
+.librarian-leaf,
+textarea.readme-headers,
+.readme-pane.is-yaml .librarian-leaf,
+.readme-pane.is-yaml .readme-headers,
+.readme-pane.is-md .librarian-leaf,
+.readme-pane.is-md .librarian-letter {
+  font-family: var(--mira-font-code);
+  font-size: var(--mira-size-code);
+  line-height: var(--mira-line-height);
+  color: var(--mira-text);
+  background: var(--mira-panel-2);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+  caret-color: var(--mira-cursor);
+  padding: var(--mira-pad);
+}
+.librarian-letter:focus,
+.librarian-leaf:focus,
+textarea.readme-headers:focus {
+  border-color: var(--mira-edge-hi);
+  box-shadow: none;
+}
+.librarian-leaf::placeholder { color: var(--mira-faint); }
+.librarian-letter::selection,
+.readme-headers::selection,
+.librarian-leaf::selection {
+  background: var(--mira-select);
+  color: inherit;
+}
+/* rendered room letter / help printout */
+.readme-letter-view {
+  background: var(--mira-panel-2);
+  color: var(--mira-text);
+  border: 1px solid var(--mira-edge);
+}
+
+/* ---- CodeMirror surfaces ---- */
+.CodeMirror,
+.readme-pane .CodeMirror,
+.readme-pane.is-yaml .CodeMirror,
+.readme-pane.is-css .CodeMirror,
+.cm-s-material-darker.CodeMirror,
+.readme-pane.is-yaml .cm-s-material-darker.CodeMirror {
+  background: var(--mira-panel-2) !important;
+  color: var(--mira-text);
+  font-family: var(--mira-font-code);
+  font-size: var(--mira-size-code);
+  line-height: var(--mira-line-height);
+  border: 1px solid var(--mira-edge);
+  border-left: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+.CodeMirror-focused,
+.readme-pane.is-yaml .CodeMirror-focused {
+  border-color: var(--mira-edge-hi);
+}
+.CodeMirror-gutters,
+.readme-pane.is-yaml .CodeMirror-gutters,
+.cm-s-material-darker .CodeMirror-gutters {
+  background: var(--mira-gutter) !important;
+  border-right: 1px solid var(--mira-edge);
+}
+.CodeMirror-linenumber,
+.cm-s-material-darker .CodeMirror-linenumber,
+.readme-gutter {
+  color: var(--mira-syn-linenum);
+  font-family: var(--mira-font-code);
+  padding: 0 6px 0 4px;
+}
+.CodeMirror-activeline-gutter .CodeMirror-linenumber,
+.cm-s-material-darker .CodeMirror-activeline-gutter .CodeMirror-linenumber {
+  color: var(--mira-syn-linenum-on);
+}
+.CodeMirror-focused .CodeMirror-activeline-background,
+.cm-s-material-darker.CodeMirror-focused .CodeMirror-activeline-background,
+.hl-line {
+  background: var(--mira-line);
+}
+.CodeMirror-activeline-background,
+.cm-s-material-darker .CodeMirror-activeline-background,
+.CodeMirror-activeline-gutter,
+.cm-s-material-darker .CodeMirror-activeline-gutter {
+  background: transparent;
+}
+.CodeMirror-focused .CodeMirror-activeline-gutter,
+.cm-s-material-darker.CodeMirror-focused .CodeMirror-activeline-gutter {
+  background: var(--mira-line);
+}
+.CodeMirror-cursor {
+  border-left: 2px solid var(--mira-cursor) !important;
+}
+.CodeMirror-selected,
+.CodeMirror-focused .CodeMirror-selected,
+.cm-s-material-darker .CodeMirror-selected,
+.cm-s-material-darker.CodeMirror-focused .CodeMirror-selected {
+  background: var(--mira-select) !important;
+}
+.CodeMirror-line::selection,
+.CodeMirror-line > span::selection,
+.CodeMirror-line > span > span::selection {
+  background: var(--mira-select);
+}
+
+/* =====================================================================
+   SYNTAX  - one class per piece, one token per class
+   ===================================================================== */
+/* base text in both modes */
+.cm-s-material-darker .CodeMirror-code,
+.cm-s-material-darker .cm-variable,
+.cm-s-material-darker .cm-variable-2,
+.cm-s-material-darker .cm-variable-3 {
+  color: var(--mira-syn-value);
+}
+/* YAML (headers pane) */
+.readme-pane.is-yaml .cm-s-material-darker .cm-atom,
+.readme-pane .cm-s-material-darker .cm-atom {
+  color: var(--mira-syn-key);
+}
+.cm-s-material-darker .cm-string,
+.cm-s-material-darker .cm-string-2 {
+  color: var(--mira-syn-string);
+}
+.cm-s-material-darker .cm-number,
+.cm-s-material-darker .cm-keyword {
+  color: var(--mira-syn-number);
+}
+.cm-s-material-darker .cm-meta,
+.cm-s-material-darker .cm-def {
+  color: var(--mira-syn-meta);
+}
+/* markdown headings: one quiet heading colour, ### mark dimmer */
+.cm-s-material-darker .cm-header,
+.cm-s-material-darker .cm-header-1,
+.cm-s-material-darker .cm-header-2,
+.cm-s-material-darker .cm-header-3,
+.cm-s-material-darker .cm-header-4,
+.cm-s-material-darker .cm-header-5,
+.cm-s-material-darker .cm-header-6 {
+  color: var(--mira-syn-heading);
+  font-size: 1em;
+  font-weight: 400;
+}
+.cm-s-material-darker .cm-formatting-header {
+  color: var(--mira-syn-heading-mark);
+  opacity: 1;
+  font-weight: 400;
+}
+.cm-s-material-darker .cm-strong { color: var(--mira-syn-strong); font-weight: 400; }
+.cm-s-material-darker .cm-em { color: var(--mira-syn-em); font-style: italic; }
+.cm-s-material-darker .cm-link { color: var(--mira-syn-link); text-decoration: none; }
+.cm-s-material-darker .cm-url { color: var(--mira-syn-url); }
+.cm-s-material-darker .cm-quote { color: var(--mira-syn-quote); font-style: normal; }
+.cm-s-material-darker .cm-hr,
+.cm-s-material-darker .cm-formatting-hr { color: var(--mira-syn-meta); }
+.cm-s-material-darker .cm-formatting-list,
+.cm-s-material-darker .cm-formatting-quote,
+.cm-s-material-darker .cm-formatting-strong,
+.cm-s-material-darker .cm-formatting-em,
+.cm-s-material-darker .cm-formatting-link {
+  color: var(--mira-syn-punct);
+}
+/* markdown `code` (CodeMirror calls it comment) */
+.cm-s-material-darker .cm-comment {
+  color: var(--mira-syn-code);
+  background: var(--mira-syn-code-bg);
+  border-radius: 0;
+  font-family: var(--mira-font-code);
+  font-style: normal;
+}
+/* real comments in YAML + CSS stay dim */
+.readme-pane.is-yaml .cm-s-material-darker .cm-comment,
+.readme-pane.is-css .cm-s-material-darker .cm-comment {
+  color: var(--mira-syn-comment);
+  background: transparent;
+}
+/* pocket {{tokens}} */
+.cm-s-material-darker .cm-pg-token {
+  color: var(--mira-syn-token);
+  background: var(--mira-syn-token-bg);
+  border-radius: 0;
+  font-weight: 400;
+  font-family: var(--mira-font-code);
+}
+/* structure tokens {{div:..}} {{/div}} {{span}} {{.class}} {{#id}} */
+.cm-s-material-darker .cm-pg-token-dress {
+  color: var(--mira-syn-dress);
+  background: transparent;
+  border-radius: 0;
+  font-weight: 400;
+  font-family: var(--mira-font-code);
+}
+/* [[links]] */
+.cm-s-material-darker .cm-pg-wiki {
+  color: var(--mira-syn-link);
+  background: var(--mira-syn-link-bg);
+  border-radius: 0;
+  font-weight: 400;
+  text-decoration: none;
+}
+/* #tags */
+.cm-s-material-darker .cm-pg-hash {
+  color: var(--mira-syn-hash);
+  font-weight: 400;
+}
+/* overlay keeps markdown's underline on [[..]] - drop it */
+.cm-s-material-darker .cm-pg-wiki.cm-link,
+.cm-s-material-darker .cm-link.cm-pg-wiki {
+  text-decoration: none;
+}
+/* old token hooks, same palette */
+.tok-key { color: var(--mira-syn-key); }
+.tok-str { color: var(--mira-syn-string); }
+.tok-num,
+.tok-bool { color: var(--mira-syn-number); }
+.tok-comment { color: var(--mira-syn-comment); font-style: normal; }
+.tok-head { color: var(--mira-syn-heading); font-weight: 400; }
+.tok-em { color: var(--mira-syn-em); }
+.tok-strong { color: var(--mira-syn-strong); font-weight: 400; }
+.tok-tag,
+.tok-hash { color: var(--mira-syn-hash); }
+.tok-link { color: var(--mira-syn-link); text-decoration: none; }
+.tok-code { color: var(--mira-syn-code); background: var(--mira-syn-code-bg); border-radius: 0; }

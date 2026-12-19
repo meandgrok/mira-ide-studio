@@ -1,0 +1,32 @@
+/* mira.ide - 00-dex. DEX shell: the header + chip every pocket rom uses now (copied from ROSEDOC MED).
+   skinroles2 20261119: these DEX_DARK values and the header rules below are MIRA's own look only. With a
+   desk skin painted (dsc-load.js sets data-dsc-skin) the header is dex-shell.css and the chrome tokens in
+   02-themes.css answer from the shared --dex-role-* roles. */
+:root {
+  --dex-cap-h: 36px;
+  --mira-chip-radius: 4px;
+}
+:root:not([data-dsc-skin]) {
+  --dex-cap-bg: #0a0c12;
+  --dex-cap-ink: #d8dee8;
+  --dex-cap-rule: rgba(120, 140, 200, .35);
+  --dex-accent: #6a8cff;
+  --dex-chip-ink: #0a0c12;
+  --dex-font: "Segoe UI", system-ui, sans-serif;
+  --dex-font-chip: "Courier New", monospace;
+  color-scheme: dark;
+}
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+:where(:root:not([data-dsc-skin])) header[data-deck-chrome] {
+  display: flex; align-items: center; gap: 8px;
+  height: var(--dex-cap-h); flex: 0 0 var(--dex-cap-h); box-sizing: border-box;
+  padding: 0 8px; background: var(--dex-cap-bg); color: var(--dex-cap-ink);
+  border-bottom: 1px solid var(--dex-cap-rule);
+  font-family: var(--dex-font); cursor: grab; user-select: none;
+}
+:where(:root:not([data-dsc-skin])) header[data-deck-chrome] .chip { cursor: pointer; font-family: var(--dex-font-chip); font-size: 11px; letter-spacing: .06em; background: var(--dex-accent); color: var(--dex-chip-ink); padding: 2px 6px; border-radius: var(--mira-chip-radius); }
+:where(:root:not([data-dsc-skin])) header[data-deck-chrome] .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+header[data-deck-chrome] .spacer { flex: 1; }
+/* the shell's spine and tape are skin-only; MIRA's own header has no such pieces */
+:root:not([data-dsc-skin]) .dex-shell-spine, :root:not([data-dsc-skin]) .dex-shell-tape { display: none; }

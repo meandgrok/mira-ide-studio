@@ -1,0 +1,39 @@
+/* mira.ide - 10-filemenu-preview. Rail right-click menu, its name / delete dialogs, and the
+   preview button (footer, lower right). MIRA tokens only, so it follows the swatches. */
+.mide-ctx {
+  position: fixed; z-index: 60; min-width: 150px;
+  display: flex; flex-direction: column; padding: 3px 0;
+  background: var(--mira-panel); color: var(--mira-text);
+  border: 1px solid var(--mira-edge-hi);
+  box-shadow: var(--mira-ctx-shadow);
+  font-family: var(--mira-font-ui); font-size: var(--mira-size);
+}
+.mide-ctx[hidden] { display: none; }
+.mide-ctx-where {
+  padding: 3px 10px 5px; margin-bottom: 3px; max-width: 260px;
+  font-family: var(--mira-font-label); font-size: var(--mira-size-label); letter-spacing: 0.1em;
+  color: var(--mira-mark); border-bottom: 1px solid var(--mira-edge);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mide-ctx button {
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+  background: none; border: 0; padding: 4px 10px;
+}
+.mide-ctx button:hover:not(:disabled),
+.mide-ctx button:focus-visible { background: var(--mira-select); outline: none; }
+.mide-ctx button:disabled { color: var(--mira-faint); cursor: default; }
+.mide-ctx button[data-fs-act="rename"] { border-top: 1px solid var(--mira-edge); margin-top: 3px; padding-top: 6px; }
+.mide-rail .it.is-ctx { box-shadow: var(--mira-ctx-mark); }
+
+.mide-ask-text { color: var(--mira-text); line-height: 1.6; overflow-wrap: anywhere; }
+.mide-ask-text .mide-ask-note { color: var(--mira-mark); }
+.mide-ask-text code { font-family: var(--mira-font-code); color: var(--mira-dim); }
+
+.bios-actions .mide-pv-group { margin-left: auto; }
+.bios-actions .mide-pv-group .librarian-store.is-live { color: var(--mira-accent); border-color: var(--mira-accent); }
+
+/* preview window (preview.html): DEX header, then the painted page in a frame */
+.mide-pv-shell { background: var(--mira-bg); }
+/* paper, not --mira-bg: the iframe must not flash editor chrome before the page paints */
+.mide-pv-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--mira-pv-paper); }
+.mide-pv-note { font: var(--mira-size) var(--mira-font-ui); color: var(--mira-mark); white-space: nowrap; }

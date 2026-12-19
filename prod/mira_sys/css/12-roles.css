@@ -1,0 +1,83 @@
+/* mira.ide - 12-roles (skinroles2 20261119). Read only while a desk skin is painted (data-dsc-skin):
+   buttons, fields, tabs, modals and menus take the shared role shapes (fill, edge, radius, bevel),
+   like every other pocket rom. MIRA's own look (no skin) never reads this file's rules.
+   Colors come from 02-themes.css SKIN ROLES; the editors (CodeMirror) and the preview frame are not
+   dressed here. */
+:root[data-dsc-skin] :is(.librarian-store, .readme-hosts-fab, .readme-crates-fab, .readme-help-fab,
+  .mira-mode, .mide-rail h4 button, .mide-rail-open, .librarian-modal-actions button, .bios-dd-btn) {
+  background: var(--dex-role-btn);
+  color: var(--dex-role-btn-ink);
+  border: var(--dex-role-edge-w) solid var(--dex-role-btn-edge);
+  border-radius: var(--dex-role-btn-radius);
+  box-shadow: var(--dex-role-btn-bevel);
+}
+:root[data-dsc-skin] :is(.librarian-store, .readme-hosts-fab, .readme-crates-fab, .readme-help-fab,
+  .mira-mode, .mide-rail h4 button, .mide-rail-open, .librarian-modal-actions button, .bios-dd-btn):hover:not(:disabled) {
+  background: var(--dex-role-btn-hover);
+  color: var(--dex-role-btn-hover-ink);
+  border-color: var(--dex-role-btn-edge);
+}
+:root[data-dsc-skin] :is(.bios-act-primary .librarian-store, .bios-act-primary .readme-letter-edit-btn,
+  .librarian-modal-actions [data-modal-ok], .librarian-modal-actions #binOk) {
+  background: var(--dex-role-btn-primary);
+  color: var(--dex-role-btn-primary-ink);
+  border-color: var(--dex-role-btn-primary-edge);
+}
+:root[data-dsc-skin] :is(.bios-act-primary .librarian-store, .bios-act-primary .readme-letter-edit-btn,
+  .librarian-modal-actions [data-modal-ok], .librarian-modal-actions #binOk):hover:not(:disabled) {
+  background: var(--dex-role-btn-primary-hover);
+  color: var(--dex-role-btn-primary-ink);
+}
+:root[data-dsc-skin] :is(.bios-act-primary .librarian-store, .bios-act-primary .readme-letter-edit-btn,
+  .librarian-modal-actions [data-modal-ok], .librarian-modal-actions #binOk):disabled,
+:root[data-dsc-skin] :is(.bios-act-primary .librarian-store, .bios-act-primary .readme-letter-edit-btn,
+  .librarian-modal-actions [data-modal-ok], .librarian-modal-actions #binOk):disabled:hover {
+  background: var(--dex-role-btn);
+  color: var(--dex-role-btn-ink);
+  border-color: var(--dex-role-btn-edge);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+:root[data-dsc-skin] .bios-actions .mide-pv-group .librarian-store.is-live {
+  border-color: var(--dex-role-select-mark);
+}
+
+/* fields */
+:root[data-dsc-skin] :is(.mide-field input, .mide-field select, .readme-hosts-select, .readme-crates-q,
+  .readme-coat-type-input, .readme-coat-font-select) {
+  background-color: var(--dex-role-field) !important;
+  color: var(--dex-role-field-ink);
+  border: var(--dex-role-edge-w) solid var(--dex-role-field-edge);
+  border-radius: var(--dex-role-field-radius);
+  box-shadow: var(--dex-role-field-bevel);
+}
+:root[data-dsc-skin] :is(.mide-field input, .mide-field select, .readme-crates-q, .readme-coat-type-input):focus {
+  border-color: var(--dex-role-field-focus);
+}
+
+/* tabs (page / css doors, css / vars) */
+:root[data-dsc-skin] :is(.readme-tab, .readme-coat-tab) {
+  background: var(--dex-role-tab);
+  color: var(--dex-role-tab-ink);
+  border-color: var(--dex-role-tab-edge);
+  border-radius: var(--dex-role-tab-radius) var(--dex-role-tab-radius) 0 0;
+}
+:root[data-dsc-skin] :is(.readme-tab, .readme-coat-tab):is(.is-on, [aria-selected="true"]) {
+  background: var(--dex-role-tab-on);
+  color: var(--dex-role-tab-on-ink);
+  border-color: var(--dex-role-tab-edge);
+}
+
+/* modals, the rail menu, drop lists */
+:root[data-dsc-skin] :is(.librarian-modal-card, .mide-modal .librarian-modal-card, .mide-ctx, .bios-dd-list) {
+  background: var(--dex-role-pop);
+  color: var(--dex-role-pop-ink);
+  border-color: var(--dex-role-pop-edge);
+  border-radius: var(--dex-role-pop-radius);
+}
+
+/* rows on the select fill read in the select ink (the rail's bins and files, the menu's items) */
+:root[data-dsc-skin] .mide-rail .it:hover { background: var(--dex-role-hover); }
+:root[data-dsc-skin] .mide-rail .it.on { background: var(--dex-role-select); color: var(--dex-role-select-ink); }
+:root[data-dsc-skin] .mide-ctx button:is(:hover:not(:disabled), :focus-visible) { color: var(--dex-role-select-ink); }

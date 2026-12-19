@@ -1,0 +1,7 @@
+# mira.ide host bins: any folder you pick, shown in the left rail.
+# Removing a bin only drops it from this list. The folder stays on disk.
+# Add bins from inside mira.ide (+ bin), or list them here:
+# bins:
+#   - name: 'My site'
+#     root: '/path/to/my-site'
+bins: []

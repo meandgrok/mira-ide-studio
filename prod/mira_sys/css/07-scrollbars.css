@@ -1,0 +1,18 @@
+/* mira.ide - 07-scrollbars. Lifted from the original MIRA host sheet mira.css lines 986-1002, unscoped. */
+/* scrollbars */
+body,
+html,
+html .go-shell {
+  scrollbar-color: var(--mira-edge-hi) var(--mira-panel-2);
+}
+*::-webkit-scrollbar-track,
+html *::-webkit-scrollbar-track { background: var(--mira-panel-2); }
+*::-webkit-scrollbar-thumb,
+html *::-webkit-scrollbar-thumb {
+  background: var(--mira-edge);
+  border: 1px solid var(--mira-panel-2);
+}
+*::-webkit-scrollbar-thumb:hover,
+html *::-webkit-scrollbar-thumb:hover { background: var(--mira-edge-hi); }
+*::-webkit-scrollbar-corner,
+html *::-webkit-scrollbar-corner { background: var(--mira-panel-2); }

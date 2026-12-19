@@ -1,0 +1,9 @@
+# mira.ide shared-folder lookup (all optional).
+# The shared .mypi folder is found automatically, first match wins:
+#   1. the MYPI_ROOT environment variable (the Surface sets it for every rom)
+#   2. root: below, if you set it (absolute, or relative to this folder)
+#   3. a parent .mypi/ folder above this repo (inside rom-deck-surface/roms/ or a wider tree)
+#   4. otherwise the bundled vendor/sky, vendor/colorpick and the local styles/ folder
+# root:
+# preview only, read only: an optional folder of extra preview sheets. Drop the line to go without.
+# www:

@@ -1,0 +1,272 @@
+/* mira.ide - 04-tabs-swatches. Lifted from the original MIRA host sheet mira.css lines 298-451, unscoped. */
+/* =====================================================================
+   TOP STRIP  - MIRA mark | swatches | address | crate | COPY REFRESH POP
+   ===================================================================== */
+.librarian-head.bios-id {
+  margin: 0;
+  padding: 5px var(--mira-pad);
+  gap: 8px;
+  min-height: 0;
+  background: var(--mira-panel);
+  border: 0;
+  border-bottom: 1px solid var(--mira-edge);
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  letter-spacing: 0;
+  color: var(--mira-text);
+}
+.librarian-head.bios-id strong {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--mira-mark);
+  padding: 2px 0;
+}
+.librarian-head.bios-id .librarian-path {
+  font-size: var(--mira-size);
+  letter-spacing: 0.02em;
+  color: var(--mira-text);
+  text-transform: none;
+}
+.librarian-head.bios-id .tagbay-crate {
+  font-size: var(--mira-size);
+  color: var(--mira-faint);
+  opacity: 1;
+  gap: 6px;
+}
+.librarian-head.bios-id .tagbay-crate-id {
+  color: var(--mira-dim);
+  text-decoration: none;
+  max-width: 8.5rem;
+}
+.librarian-head.bios-id .tagbay-crate-id:hover {
+  color: var(--mira-text);
+}
+.librarian-head .tagbay-copy,
+.librarian-head .librarian-pop {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  height: auto;
+  padding: 3px 6px 3px;
+  background: transparent;
+  color: var(--mira-dim);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+.librarian-head .tagbay-copy:hover,
+.librarian-head .librarian-pop:hover {
+  color: var(--mira-text);
+  border-color: var(--mira-edge-hi);
+  background: var(--mira-bg);
+}
+
+/* theme swatches (markup from librarian.js, class .mira-swatches) */
+.mira-swatches {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding: 0 2px;
+}
+.mira-swatch {
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  background: var(--sw);
+  cursor: pointer;
+  opacity: 0.55;
+}
+.mira-swatch:hover { opacity: 0.9; }
+.mira-swatch.is-on {
+  opacity: 1;
+  outline: 1px solid var(--mira-text);
+  outline-offset: 1px;
+}
+.mira-swatch[data-mira-theme-pick="blue"]  { --sw: var(--mira-sw-blue); }
+.mira-swatch[data-mira-theme-pick="red"]   { --sw: var(--mira-sw-red); }
+.mira-swatch[data-mira-theme-pick="amber"] { --sw: var(--mira-sw-amber); }
+.mira-swatch[data-mira-theme-pick="green"] { --sw: var(--mira-sw-green); }
+
+/* light/dark toggle: same wording as be.imported ide_page.html ("light mode" / "dark mode") */
+.mira-mode {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  height: auto;
+  margin: 0 0 0 6px;
+  padding: 3px 6px;
+  background: transparent;
+  color: var(--mira-dim);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  text-transform: lowercase;
+}
+.mira-mode:hover, .mira-mode:focus-visible {
+  color: var(--mira-text);
+  border-color: var(--mira-edge-hi);
+  background: var(--mira-bg);
+  outline: none;
+}
+
+/* Skyline stamp: smaller, parked at the right end of the tab row */
+.skyline-stamp {
+  width: 30px;
+  height: 30px;
+  top: 30px;
+  right: 10px;
+  opacity: 0.8;
+  filter: none;
+}
+.librarian-head.bios-id {
+  padding-right: var(--mira-pad);
+}
+
+/* =====================================================================
+   TABS  - room letter | shell | page | css
+   ===================================================================== */
+.bios-doors {
+  gap: 0;
+  margin: 0;
+  padding: 0 44px 0 0; /* room for the stamp */
+  border-bottom: 1px solid var(--mira-edge);
+  align-items: flex-end;
+}
+.bios-doors .readme-tab,
+.readme-tab {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  line-height: 1;
+  padding: 6px 12px 5px;
+  margin: 0 2px -1px 0;
+  background: transparent;
+  color: var(--mira-dim);
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.bios-doors .readme-tab:hover,
+.readme-tab:hover {
+  color: var(--mira-text);
+  background: var(--mira-panel);
+}
+/* one look for every door; was cyan / violet / yellow / green per door */
+.bios-doors .readme-tab.is-on,
+.bios-doors .readme-tab[data-readme-door].is-on,
+.readme-tab.is-on {
+  color: var(--mira-text);
+  background: var(--mira-panel-2);
+  border-color: var(--mira-edge);
+  box-shadow: var(--mira-tab-mark);
+  font-weight: 400;
+}
+/* match-skin swatch (skin polish 2026-11-18): split chip = skin paper + skin accent */
+.mira-swatch[data-mira-theme-pick="skin"] {
+  background: linear-gradient(135deg, var(--mira-skin-sw-a) 0 50%, var(--mira-skin-sw-b) 50% 100%);
+}
+
+/* theme dropdown + help (1.0.4): replaces the corner swatch strip and the light/dark button */
+.mira-theme-lab {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--mira-dim);
+  text-transform: lowercase;
+  margin: 0 0 0 8px;
+  flex: 0 0 auto;
+}
+.mira-theme {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  height: auto;
+  margin: 0;
+  padding: 2px 4px;
+  max-width: 16em;
+  background: var(--mira-panel-2, var(--mira-bg));
+  color: var(--mira-text);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.mira-theme:hover, .mira-theme:focus-visible {
+  border-color: var(--mira-edge-hi);
+  outline: none;
+}
+.mira-help-wrap { position: relative; flex: 0 0 auto; margin: 0 0 0 6px; }
+.mira-help {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  height: auto;
+  margin: 0;
+  padding: 3px 6px;
+  background: transparent;
+  color: var(--mira-dim);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  text-transform: lowercase;
+}
+.mira-help:hover, .mira-help:focus-visible, .mira-help[aria-expanded="true"] {
+  color: var(--mira-text);
+  border-color: var(--mira-edge-hi);
+  background: var(--mira-bg);
+  outline: none;
+}
+.mira-help-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  min-width: 8em;
+  padding: 2px 0;
+  background: var(--mira-panel-2, var(--mira-panel));
+  color: var(--mira-text);
+  border: 1px solid var(--mira-edge);
+  box-shadow: var(--mira-dd-shadow, 0 8px 18px rgba(0,0,0,.28));
+}
+.mira-help-menu[hidden] { display: none; }
+.mira-help-menu button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.06em;
+  text-align: left;
+  cursor: pointer;
+}
+.mira-help-menu button:hover, .mira-help-menu button:focus-visible {
+  background: var(--mira-select, rgba(90,138,176,.15));
+  outline: none;
+}
+

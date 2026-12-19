@@ -1,0 +1,15 @@
+{
+  "title": "MIRA IDE",
+  "sku": "mira.ide",
+  "id": "mira.ide",
+  "profile": "desk",
+  "width": 1400,
+  "height": 800,
+  "debug": false,
+  "port": 43187,
+  "spawn": "python prod\\mira_sys\\server.py",
+  "description": "The MIRA editor, standalone: page headers + markdown, and the shared CSS sheets with a :root palette.",
+  "producer_id": "mira",
+  "producer": "MIRA",
+  "producer_chip": "mira"
+}

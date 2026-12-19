@@ -1,0 +1,437 @@
+/* mira.ide - 02-themes. Lifted from the original MIRA host sheet mira.css lines 29-213, unscoped. */
+/* ---------------------------------------------------------------------
+   TOKENS - shared type + BLUE (default)
+   --------------------------------------------------------------------- */
+:root {
+  /* type - pixel chrome, pixel-crisp code */
+  --mira-size: 11px;        /* chrome, buttons, address */
+  --mira-size-label: 8px;   /* pane labels, small chips (Silkscreen is cut for 8px) */
+  --mira-size-code: 11px;   /* editors */
+  --mira-line-height: 1.36; /* editors */
+  --mira-gap: 6px;          /* gutter between strip, tabs, panels, footer */
+  --mira-pad: 8px;          /* inset inside panels */
+  /* shapes that read tokens only (skinroles2) */
+  --mira-tab-mark: inset 0 2px 0 var(--mira-accent);
+  --mira-ctx-mark: inset 0 0 0 1px var(--mira-edge-hi);
+}
+
+/* ---------------------------------------------------------------------
+   BLUE (default) - MIRA's own look. Everything from here to the SKIN ROLES
+   block is :not([data-dsc-skin]): a painted desk skin answers there instead.
+   --------------------------------------------------------------------- */
+:root:not([data-dsc-skin]) {
+  /* type - pixel chrome, pixel-crisp code */
+  --mira-font-ui: "Departure Mono", "IBM Plex Mono", "Share Tech Mono", monospace;
+  --mira-font-label: "Silkscreen", "Departure Mono", monospace;  /* labels only */
+  --mira-font-code: "Departure Mono", "IBM Plex Mono", "Courier New", monospace;
+  --mira-r-2: 2px;
+  --mira-r-5: 5px;
+  --mira-ctx-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --mira-dd-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --mira-modal-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  --mira-scrim: rgba(0, 0, 0, 0.55);
+  --mira-skin-sw-a: #0a1330;               /* the match-skin swatch: paper half (no skin painted) */
+  --mira-skin-sw-b: var(--dex-accent);     /* and accent half */
+  --mira-sw-blue: #4f7cff;                 /* the four look swatches (data: they show each look) */
+  --mira-sw-red: #d0504a;
+  --mira-sw-amber: #e0a030;
+  --mira-sw-green: #4fbf6a;
+  --mira-pv-paper: #fff;                   /* preview frame before her page paints (her paper, not chrome) */
+
+  /* surfaces + ink */
+  --mira-swatch: #4f7cff;
+  --mira-bg: #0a1330;        /* window body */
+  --mira-panel: #101c42;     /* strip, pane labels, footer */
+  --mira-panel-2: #070d22;   /* editor surface */
+  --mira-gutter: #0a1229;    /* line-number gutter */
+  --mira-edge: #22346a;      /* hairlines + borders */
+  --mira-edge-hi: #3a55a0;   /* hover / focus borders */
+  --mira-text: #dbe4ff;
+  --mira-dim: #7d8cbd;
+  --mira-faint: #4a5a8c;
+  --mira-accent: #6f9bff;    /* active tab, focus, primary button */
+  --mira-accent-ink: #050a1c;/* text sitting on --mira-accent */
+  --mira-mark: #f0d67a;      /* MIRA wordmark */
+  --mira-select: rgba(111, 155, 255, 0.24);
+  --mira-line: rgba(111, 155, 255, 0.07);   /* current line */
+  --mira-cursor: #f0d67a;
+
+  /* syntax - YAML */
+  --mira-syn-key: #8fb0ff;
+  --mira-syn-value: #dbe4ff;
+  --mira-syn-string: #bcd59a;
+  --mira-syn-number: #e8c27a;
+  --mira-syn-meta: #5d6d9f;      /* --- fences, colons */
+  /* syntax - markdown + pocket tokens */
+  --mira-syn-token: #c9a6ff;      /* {{title}} {{deck}} {{paper}} */
+  --mira-syn-token-bg: rgba(201, 166, 255, 0.07);
+  --mira-syn-dress: #8f87c4;      /* {{div:..}} {{/div}} {{.class}} - structure, dimmer */
+  --mira-syn-link: #7fd0e0;       /* [[links]] */
+  --mira-syn-link-bg: transparent;
+  --mira-syn-hash: #9ccf9a;       /* #tags */
+  --mira-syn-heading: #f0d67a;    /* ### heading text */
+  --mira-syn-heading-mark: #8a7a4a; /* the ### itself */
+  --mira-syn-comment: #5d6d9f;
+  --mira-syn-code: #e0b98a;       /* `code` */
+  --mira-syn-code-bg: rgba(224, 185, 138, 0.07);
+  --mira-syn-strong: #ffffff;
+  --mira-syn-em: #b7c6f0;
+  --mira-syn-quote: #8593c2;
+  --mira-syn-url: #7fa6c9;
+  --mira-syn-punct: #5d6d9f;      /* list bullets, ** _ [ ] marks */
+  --mira-syn-linenum: #3c4b7a;
+  --mira-syn-linenum-on: #8fa0d6; /* line number of the current line */
+}
+
+/* ---- RED - oxblood terminal ---- */
+:root:not([data-dsc-skin])[data-mira-theme="red"] {
+  --mira-swatch: #d0504a;
+  --mira-bg: #1c0b0c;
+  --mira-panel: #2a1113;
+  --mira-panel-2: #130708;
+  --mira-gutter: #180909;
+  --mira-edge: #4a2125;
+  --mira-edge-hi: #7a3a3e;
+  --mira-text: #f3dcd6;
+  --mira-dim: #b08480;
+  --mira-faint: #74504d;
+  --mira-accent: #e0645c;
+  --mira-accent-ink: #1a0607;
+  --mira-mark: #f2c7a0;
+  --mira-select: rgba(224, 100, 92, 0.24);
+  --mira-line: rgba(224, 100, 92, 0.07);
+  --mira-cursor: #f2c7a0;
+  --mira-syn-key: #ef8c80;
+  --mira-syn-value: #f3dcd6;
+  --mira-syn-string: #d8c48e;
+  --mira-syn-number: #f0b27a;
+  --mira-syn-meta: #82524f;
+  --mira-syn-token: #f0a0b8;
+  --mira-syn-token-bg: rgba(240, 160, 184, 0.07);
+  --mira-syn-dress: #a8737a;
+  --mira-syn-link: #e8c08a;
+  --mira-syn-hash: #c8c08a;
+  --mira-syn-heading: #f2c7a0;
+  --mira-syn-heading-mark: #8a5e4a;
+  --mira-syn-comment: #82524f;
+  --mira-syn-code: #e8b090;
+  --mira-syn-code-bg: rgba(232, 176, 144, 0.07);
+  --mira-syn-strong: #fff2ee;
+  --mira-syn-em: #e2b8b0;
+  --mira-syn-quote: #a07874;
+  --mira-syn-url: #c09a80;
+  --mira-syn-punct: #82524f;
+  --mira-syn-linenum: #5a3234;
+  --mira-syn-linenum-on: #c08a84;
+}
+
+/* ---- AMBER - warm phosphor ---- */
+:root:not([data-dsc-skin])[data-mira-theme="amber"] {
+  --mira-swatch: #e0a030;
+  --mira-bg: #17110a;
+  --mira-panel: #221a0e;
+  --mira-panel-2: #100b05;
+  --mira-gutter: #140e07;
+  --mira-edge: #4a3818;
+  --mira-edge-hi: #7a5c26;
+  --mira-text: #f4e2c0;
+  --mira-dim: #b49464;
+  --mira-faint: #74603e;
+  --mira-accent: #f0b040;
+  --mira-accent-ink: #1a1004;
+  --mira-mark: #ffd27a;
+  --mira-select: rgba(240, 176, 64, 0.22);
+  --mira-line: rgba(240, 176, 64, 0.07);
+  --mira-cursor: #ffd27a;
+  --mira-syn-key: #f0b860;
+  --mira-syn-value: #f4e2c0;
+  --mira-syn-string: #c8cc8a;
+  --mira-syn-number: #f09a5a;
+  --mira-syn-meta: #806a44;
+  --mira-syn-token: #f2c98a;
+  --mira-syn-token-bg: rgba(242, 201, 138, 0.07);
+  --mira-syn-dress: #a8885a;
+  --mira-syn-link: #a8d0a0;
+  --mira-syn-hash: #c8c87a;
+  --mira-syn-heading: #ffd27a;
+  --mira-syn-heading-mark: #8a6a3a;
+  --mira-syn-comment: #806a44;
+  --mira-syn-code: #e8a878;
+  --mira-syn-code-bg: rgba(232, 168, 120, 0.07);
+  --mira-syn-strong: #fff4dc;
+  --mira-syn-em: #e2c89a;
+  --mira-syn-quote: #a48a60;
+  --mira-syn-url: #b8a070;
+  --mira-syn-punct: #806a44;
+  --mira-syn-linenum: #5a4626;
+  --mira-syn-linenum-on: #c4a060;
+}
+
+/* ---- GREEN - quiet P1 phosphor ---- */
+:root:not([data-dsc-skin])[data-mira-theme="green"] {
+  --mira-swatch: #4fbf6a;
+  --mira-bg: #08150e;
+  --mira-panel: #0e2016;
+  --mira-panel-2: #050e09;
+  --mira-gutter: #07110b;
+  --mira-edge: #1e4029;
+  --mira-edge-hi: #33683f;
+  --mira-text: #d4f0dc;
+  --mira-dim: #7ea88a;
+  --mira-faint: #4a6e55;
+  --mira-accent: #5fd07a;
+  --mira-accent-ink: #04120a;
+  --mira-mark: #c8f0a0;
+  --mira-select: rgba(95, 208, 122, 0.22);
+  --mira-line: rgba(95, 208, 122, 0.07);
+  --mira-cursor: #c8f0a0;
+  --mira-syn-key: #7fd896;
+  --mira-syn-value: #d4f0dc;
+  --mira-syn-string: #c8e08a;
+  --mira-syn-number: #e0c87a;
+  --mira-syn-meta: #4f7a5c;
+  --mira-syn-token: #9ad8c8;
+  --mira-syn-token-bg: rgba(154, 216, 200, 0.07);
+  --mira-syn-dress: #6a9a80;
+  --mira-syn-link: #a8d8f0;
+  --mira-syn-hash: #c8e08a;
+  --mira-syn-heading: #c8f0a0;
+  --mira-syn-heading-mark: #5a8a4a;
+  --mira-syn-comment: #4f7a5c;
+  --mira-syn-code: #d8d08a;
+  --mira-syn-code-bg: rgba(216, 208, 138, 0.07);
+  --mira-syn-strong: #f0fff4;
+  --mira-syn-em: #b0d8bc;
+  --mira-syn-quote: #6e9a7a;
+  --mira-syn-url: #8ab8a0;
+  --mira-syn-punct: #4f7a5c;
+  --mira-syn-linenum: #2e5038;
+  --mira-syn-linenum-on: #7eb08a;
+}
+/* ---------------------------------------------------------------------
+   LIGHT mode (be.imported Mira)
+   Not a fifth swatch. Same names as on be.imported: <html data-mode="light|dark">
+   plus the existing data-mira-theme="blue|red|amber|green" tints.
+
+   Surfaces, DEX caption, and light+tint accents ported from
+   the be.imported editor chrome sheet (editor-chrome.css)
+   (dashboard copy of the same surfaces/accents also lives in
+   app\static\themes\mira\theme.css). Full light syntax tokens from
+   app\static\ide\ide-be.css. Values copied as-is.
+   --------------------------------------------------------------------- */
+:root:not([data-dsc-skin])[data-mode="light"]:not([data-mira-theme="skin"]) {
+  --mira-swatch: #3a64e0;
+  --mira-bg: #eef2fc;
+  --mira-panel: #dde5f8;
+  --mira-panel-2: #ffffff;
+  --mira-gutter: #e8edf9;
+  --mira-edge: #b4c2e6;
+  --mira-edge-hi: #6f8bd0;
+  --mira-text: #101c42;
+  --mira-dim: #4a5a8c;
+  --mira-faint: #7d8cbd;
+  --mira-accent: #3a64e0;
+  --mira-accent-ink: #ffffff;
+  --mira-mark: #8a6a10;
+  --mira-select: rgba(58, 100, 224, 0.20);
+  --mira-line: rgba(58, 100, 224, 0.06);
+  --mira-cursor: #3a64e0;
+
+  --mira-syn-key: #2f56c8;
+  --mira-syn-value: #101c42;
+  --mira-syn-string: #4f7a2a;
+  --mira-syn-number: #9a6a10;
+  --mira-syn-meta: #7d8cbd;
+  --mira-syn-token: #7a3fc8;
+  --mira-syn-token-bg: rgba(122, 63, 200, 0.08);
+  --mira-syn-dress: #5f57a0;
+  --mira-syn-link: #1a7f95;
+  --mira-syn-link-bg: transparent;
+  --mira-syn-hash: #3f8a3d;
+  --mira-syn-heading: #8a6a10;
+  --mira-syn-heading-mark: #b8a070;
+  --mira-syn-comment: #7d8cbd;
+  --mira-syn-code: #9a5a1a;
+  --mira-syn-code-bg: rgba(154, 90, 26, 0.08);
+  --mira-syn-strong: #000814;
+  --mira-syn-em: #3a4a80;
+  --mira-syn-quote: #5a6a9c;
+  --mira-syn-url: #3a6a95;
+  --mira-syn-punct: #8a98c4;
+  --mira-syn-linenum: #9aa8d0;
+  --mira-syn-linenum-on: #3a55a0;
+
+  --dex-cap-bg: #c9d4f0;
+  --dex-cap-ink: #101c42;
+  --dex-cap-rule: rgba(58, 85, 160, 0.35);
+  --dex-accent: var(--mira-accent);
+  --dex-chip-ink: #ffffff;
+  color-scheme: light;
+}
+
+/* light + a swatch: the swatch picks the accent / cursor / selection, the surfaces stay light */
+:root:not([data-dsc-skin])[data-mode="light"][data-mira-theme="red"] {
+  --dex-accent: #b8322c; --mira-accent: #b8322c; --mira-cursor: #b8322c; --mira-edge-hi: #c98480;
+  --mira-select: rgba(184, 50, 44, 0.18); --mira-line: rgba(184, 50, 44, 0.05); --mira-syn-key: #a83a34;
+}
+:root:not([data-dsc-skin])[data-mode="light"][data-mira-theme="amber"] {
+  --dex-accent: #a86a00; --mira-accent: #a86a00; --mira-cursor: #a86a00; --mira-edge-hi: #c9a060;
+  --mira-select: rgba(168, 106, 0, 0.18); --mira-line: rgba(168, 106, 0, 0.05); --mira-syn-key: #8a5a00;
+}
+:root:not([data-dsc-skin])[data-mode="light"][data-mira-theme="green"] {
+  --dex-accent: #2f8a48; --mira-accent: #2f8a48; --mira-cursor: #2f8a48; --mira-edge-hi: #7fb890;
+  --mira-select: rgba(47, 138, 72, 0.18); --mira-line: rgba(47, 138, 72, 0.05); --mira-syn-key: #2a7a40;
+}
+
+/* light chrome shadows (same ink as themes/mira/theme.css light cards / med-be.css light picker) */
+:root:not([data-dsc-skin])[data-mode="light"] {
+  --mira-ctx-shadow: 0 6px 24px rgba(16, 28, 66, 0.15);
+}
+:root:not([data-dsc-skin])[data-mode="light"] .cp-pop {
+  filter: drop-shadow(0 8px 24px rgba(16, 28, 66, 0.22));
+}
+
+/* ---------------------------------------------------------------------
+   MATCH SKIN (skin polish 2026-11-18) - a fifth swatch, opt-in only.
+   Surfaces + accent come from the Deck skin (.dsc tokens; 00-dex.css holds
+   the DEX_DARK fallbacks), light/dark follows the skin's scheme instead of
+   the light/dark mode button. Blue / red / amber / green are untouched.
+   --------------------------------------------------------------------- */
+:root:not([data-dsc-skin])[data-mira-theme="skin"] {
+  --mira-swatch: var(--dex-accent, #6a8cff);
+  --mira-bg: var(--dex-paper, #0a1330);
+  --mira-panel: var(--dex-panel, #101c42);
+  --mira-panel-2: var(--dex-paper-deep, #070d22);
+  --mira-gutter: var(--dex-well, #0a1229);
+  --mira-edge: var(--dex-cap-rule, #22346a);
+  --mira-edge-hi: var(--dex-accent-a45, #3a55a0);
+  --mira-text: var(--dex-ink, #dbe4ff);
+  --mira-dim: var(--dex-mute, #7d8cbd);
+  --mira-faint: var(--dex-mute-lo, #4a5a8c);
+  --mira-accent: var(--dex-accent, #6f9bff);
+  --mira-accent-ink: var(--dex-chip-ink, #050a1c);
+  --mira-select: var(--dex-accent-a28, rgba(111, 155, 255, 0.24));
+  --mira-line: var(--dex-accent-a07, rgba(111, 155, 255, 0.07));
+  --mira-cursor: var(--dex-accent, #f0d67a);
+}
+:root:not([data-dsc-skin])[data-mira-theme="skin"][data-scheme="light"] {
+  --mira-mark: #8a6a10;
+  --mira-syn-key: #2f56c8;
+  --mira-syn-value: #101c42;
+  --mira-syn-string: #4f7a2a;
+  --mira-syn-number: #9a6a10;
+  --mira-syn-meta: #7d8cbd;
+  --mira-syn-token: #7a3fc8;
+  --mira-syn-token-bg: rgba(122, 63, 200, 0.08);
+  --mira-syn-dress: #5f57a0;
+  --mira-syn-link: #1a7f95;
+  --mira-syn-link-bg: transparent;
+  --mira-syn-hash: #3f8a3d;
+  --mira-syn-heading: #8a6a10;
+  --mira-syn-heading-mark: #b8a070;
+  --mira-syn-comment: #7d8cbd;
+  --mira-syn-code: #9a5a1a;
+  --mira-syn-code-bg: rgba(154, 90, 26, 0.08);
+  --mira-syn-strong: #000814;
+  --mira-syn-em: #3a4a80;
+  --mira-syn-quote: #5a6a9c;
+  --mira-syn-url: #3a6a95;
+  --mira-syn-punct: #8a98c4;
+  --mira-syn-linenum: #9aa8d0;
+  --mira-syn-linenum-on: #3a55a0;
+  --mira-cursor: var(--dex-accent, #3a64e0);
+}
+
+/* ---------------------------------------------------------------------
+   SKIN ROLES (skinroles2 20261119) - a desk skin is painted (data-dsc-skin):
+   the IDE chrome (rail, toolbars, tabs, footer, modals, menus, fields, buttons)
+   answers from the shared --dex-role-* roles; 12-roles.css dresses buttons,
+   fields and tabs in the role shapes. The editors take the skin's code surface;
+   their syntax ink is MIRA's own (blue set on a dark skin, the be.imported light
+   set on a light skin) because it colors her code, not the chrome. The look
+   swatches keep their colors (they show each own look).
+   --------------------------------------------------------------------- */
+:root[data-dsc-skin] {
+  --mira-font-ui: var(--dex-role-font);
+  --mira-font-label: var(--dex-role-font-label);
+  --mira-font-code: var(--dex-role-font-mono);
+  --mira-r-2: var(--dex-role-radius-sm);
+  --mira-r-5: var(--dex-role-radius-sm);
+  --mira-ctx-shadow: var(--dex-role-pop-shadow);
+  --mira-dd-shadow: var(--dex-role-pop-shadow);
+  --mira-modal-shadow: var(--dex-role-pop-shadow);
+  --mira-scrim: var(--dex-role-scrim);
+  --mira-skin-sw-a: var(--dex-role-app);
+  --mira-skin-sw-b: var(--dex-role-select-mark);
+  --mira-sw-blue: #4f7cff;
+  --mira-sw-red: #d0504a;
+  --mira-sw-amber: #e0a030;
+  --mira-sw-green: #4fbf6a;
+  --mira-pv-paper: #fff;
+  --mira-swatch: var(--dex-role-select-mark);
+  --mira-bg: var(--dex-role-app);
+  --mira-panel: var(--dex-role-panel);
+  --mira-panel-2: var(--dex-role-code);
+  --mira-gutter: var(--dex-role-code);
+  --mira-edge: var(--dex-role-edge);
+  --mira-edge-hi: var(--dex-role-field-focus);
+  --mira-text: var(--dex-role-panel-ink);
+  --mira-dim: var(--dex-role-mute);
+  --mira-faint: var(--dex-role-faint);
+  --mira-accent: var(--dex-role-select-mark);
+  --mira-accent-ink: var(--dex-role-select-ink);
+  --mira-mark: var(--dex-role-select-mark);
+  --mira-select: var(--dex-role-select);
+  --mira-line: color-mix(in srgb, var(--dex-role-select-mark) 7%, transparent);
+  --mira-cursor: var(--dex-role-code-ink);
+  --mira-syn-value: var(--dex-role-code-ink);
+  /* syntax ink: MIRA's blue set (her code colors, not chrome) */
+  --mira-syn-key: #8fb0ff;
+  --mira-syn-string: #bcd59a;
+  --mira-syn-number: #e8c27a;
+  --mira-syn-meta: #5d6d9f;      /* --- fences, colons */
+  /* syntax - markdown + pocket tokens */
+  --mira-syn-token: #c9a6ff;      /* {{title}} {{deck}} {{paper}} */
+  --mira-syn-token-bg: rgba(201, 166, 255, 0.07);
+  --mira-syn-dress: #8f87c4;      /* {{div:..}} {{/div}} {{.class}} - structure, dimmer */
+  --mira-syn-link: #7fd0e0;       /* [[links]] */
+  --mira-syn-link-bg: transparent;
+  --mira-syn-hash: #9ccf9a;       /* #tags */
+  --mira-syn-heading: #f0d67a;    /* ### heading text */
+  --mira-syn-heading-mark: #8a7a4a; /* the ### itself */
+  --mira-syn-comment: #5d6d9f;
+  --mira-syn-code: #e0b98a;       /* `code` */
+  --mira-syn-code-bg: rgba(224, 185, 138, 0.07);
+  --mira-syn-strong: #ffffff;
+  --mira-syn-em: #b7c6f0;
+  --mira-syn-quote: #8593c2;
+  --mira-syn-url: #7fa6c9;
+  --mira-syn-punct: #5d6d9f;      /* list bullets, ** _ [ ] marks */
+  --mira-syn-linenum: #3c4b7a;
+  --mira-syn-linenum-on: #8fa0d6; /* line number of the current line */
+}
+:root[data-dsc-skin][data-scheme="light"] {
+  /* syntax ink on a light skin: the be.imported light set (her code colors, not chrome) */
+  --mira-syn-key: #2f56c8;
+  --mira-syn-string: #4f7a2a;
+  --mira-syn-number: #9a6a10;
+  --mira-syn-meta: #7d8cbd;
+  --mira-syn-token: #7a3fc8;
+  --mira-syn-token-bg: rgba(122, 63, 200, 0.08);
+  --mira-syn-dress: #5f57a0;
+  --mira-syn-link: #1a7f95;
+  --mira-syn-link-bg: transparent;
+  --mira-syn-hash: #3f8a3d;
+  --mira-syn-heading: #8a6a10;
+  --mira-syn-heading-mark: #b8a070;
+  --mira-syn-comment: #7d8cbd;
+  --mira-syn-code: #9a5a1a;
+  --mira-syn-code-bg: rgba(154, 90, 26, 0.08);
+  --mira-syn-strong: #000814;
+  --mira-syn-em: #3a4a80;
+  --mira-syn-quote: #5a6a9c;
+  --mira-syn-url: #3a6a95;
+  --mira-syn-punct: #8a98c4;
+  --mira-syn-linenum: #9aa8d0;
+  --mira-syn-linenum-on: #3a55a0;
+}

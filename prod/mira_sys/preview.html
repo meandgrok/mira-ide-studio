@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<title>MIRA preview</title>
+<link rel="stylesheet" href="/css/00-dex.css">
+<link rel="stylesheet" href="/css/01-fonts.css">
+<link rel="stylesheet" href="/css/02-themes.css">
+<link rel="stylesheet" href="/css/10-filemenu-preview.css">
+<script>try { document.documentElement.setAttribute("data-mira-theme", localStorage.getItem("mira-theme") || "blue"); var _m = localStorage.getItem("mira-mode"); if (_m === "light" || _m === "dark") document.documentElement.setAttribute("data-mode", _m); } catch (e) {}</script>
+<script>window.__miraPvBuild = "__MIRA_PV_BUILD__";  /* the server stamps this; the frame reloads a stale window (server.py pv_heal) */</script>
+<script src="http://127.0.0.1:43170/skins/dsc-load.js" data-rom="mira.ide" data-pick></script>
+</head>
+<body class="mide-pv-shell">
+<header class="dex-shell" data-deck-chrome data-deck-drag data-deck-drag-root data-deck-controls="min,max,close">
+  <span class="dex-shell-spine" aria-hidden="true"></span>
+  <span class="chip dex-shell-chip" data-deck-menu title="Menu">PREVIEW</span>
+  <span class="title dex-shell-mark" id="pvTitle" data-shell-stamp="PREVIEW">MIRA preview</span>
+  <span class="spacer"></span>
+  <span class="mide-pv-note" id="pvNote"></span>
+  <span class="dex-shell-tape" aria-hidden="true"></span>
+  <div data-deck-window-controls></div>
+</header>
+<iframe class="mide-pv-frame" id="pvFrame" src="/preview/page" title="page preview"></iframe>
+<script>
+/* MIRA preview window. Read only: it shows the last paint the editor posted to the server
+   (/preview/page) and asks every half second whether there is a newer one. Same sheets: swap
+   the page body and keep the scroll. New sheets or another page: reload the frame.
+   CSS face edits: the sheet being edited swaps to /styles/<name>?live=<seq> (a bin's .viz / .css:
+   /site/<bin>/<rel>?live=<seq>) (unsaved text from the server's memory), or back to the file once kept.
+   VIZLIVE2: every poll also brings each worn sheet's file stamp (bin .viz / .css, drawer coats, DEVOPS sheets,
+   and what they @import). A stamp that moved swaps just that sheet, whoever kept the file. A sheet that no
+   <link> wears (an @import) is fetched fresh through the bin / drawer sheets around it: the server hands their
+   ?live / ?v on to their @imports. Old link stays until the new one is in: no flash, no page reload. */
+(function () {
+  "use strict";
+  var frame = document.getElementById("pvFrame"), seq = -1, key = null, keepY = null, pvBin = null;
+  var sh = { seq: -1, name: "", live: false, href: "" }, shPrev = "";
+  var disk = null, diskKey = null, nth = 0;  // VIZLIVE2: href (no ?) -> file stamp for the paint `diskKey`
+  // a sheet's address without ?: /styles/<name> (drawer) or /site/<bin>/<rel> (a bin's .viz / .css)
+  // MIRASURF: seated in the Surface the relay serves mira under /rom/<id>/ and rewrites every root href in the
+  // painted page to that prefix. The prefix is whatever comes before /preview in this window's own path
+  // ("" standalone), so the sheet links are matched and swapped under the same prefix.
+  var PRE = (location.pathname.match(/^(.*)\/preview\/?$/) || ["", ""])[1];
+  function baseOf(s) { var b = s.href || (s.name ? "/styles/" + s.name : ""); return b ? PRE + b : ""; }
+  function norm(h) {
+    var b = String(h || "").split("?")[0];
+    try { b = decodeURIComponent(b); } catch (e) {}
+    return b.toLowerCase();
+  }
+  function links() {
+    var d = frame.contentDocument;
+    return d ? Array.prototype.filter.call(d.querySelectorAll('link[rel="stylesheet"]'), function (l) { return !l.dataset.gone; }) : [];
+  }
+  function swapOne(l, href) {
+    if ((l.getAttribute("href") || "") === href) return;
+    var n = l.cloneNode();
+    n.setAttribute("href", href);
+    n.onload = n.onerror = function () { l.remove(); };  // old one stays until the new one is in: no flash
+    l.dataset.gone = "1";
+    l.after(n);
+  }
+  // ?live=<seq> rides on every swap while the css face holds unsaved text: the server only answers it for that
+  // one sheet (and hands it on to @imports), so an imported sheet being typed in shows too
+  function query(tok) { nth += 1; return "?" + (sh.live ? "live=" + sh.seq + "&" : "") + "v=" + tok + "." + nth; }
+  function swapSheet(base, tok) {  // the <link>s wearing `base`; returns how many there were
+    if (!base) return 0;
+    var want = norm(base), hit = 0;
+    links().forEach(function (l) {
+      var h = l.getAttribute("href") || "";
+      if (norm(h) !== want) return;
+      hit += 1;
+      swapOne(l, h.split("?")[0] + query(tok));
+    });
+    return hit;
+  }
+  function swapParents(tok) {  // an @imported sheet: fetch the bin / drawer sheets around it fresh
+    links().forEach(function (l) {
+      var h = (l.getAttribute("href") || "").split("?")[0];
+      if (h.indexOf(PRE + "/site/") === 0 || h.indexOf(PRE + "/styles/") === 0) swapOne(l, h + query(tok));
+    });
+  }
+  function refresh(base, tok) { if (base && !swapSheet(base, tok)) swapParents(tok); }
+  function isLive(base) { return sh.live && norm(baseOf(sh)) === norm(base); }
+  function applySheet() {
+    var base = baseOf(sh);
+    if (shPrev && shPrev !== base) refresh(shPrev, "s" + sh.seq);
+    shPrev = base;
+    refresh(base, (sh.live ? "l" : "s") + sh.seq);
+  }
+  function followDisk(j) {  // VIZLIVE2: swap the sheets whose file moved since the last poll
+    if (!j.disk) return;
+    if (j.key !== diskKey || !disk) { disk = j.disk; diskKey = j.key; return; }
+    var was = disk;
+    disk = j.disk;
+    Object.keys(disk).forEach(function (h) {
+      if (was[h] === undefined || was[h] === disk[h] || isLive(PRE + h)) return;  // unsaved text wins until kept
+      refresh(PRE + h, "d" + (disk[h] || "gone"));
+    });
+  }
+  function note(t) { document.getElementById("pvNote").textContent = t; }
+  function shown(rel, unfilled) {
+    document.getElementById("pvTitle").textContent = rel ? "MIRA preview \u00b7 " + rel : "MIRA preview";
+    note(unfilled && unfilled.length ? unfilled.length + " DEVOPS-only token" + (unfilled.length > 1 ? "s" : "") + " shown as-is" : "");
+  }
+  function extHref(a) {
+    var h = a.getAttribute("href") || "";
+    return a.classList.contains("outlink") || a.hasAttribute("data-outlink") ||
+      /^(https?:|mailto:)/i.test(h);
+  }
+  function wireNav() {  // same-origin iframe: catch clicks after each full load
+    var d = frame.contentDocument;
+    if (!d || !d.documentElement || d.documentElement.dataset.mideNav === "1") return;
+    d.documentElement.dataset.mideNav = "1";
+    d.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest && e.target.closest("a");
+      if (!a) return;
+      if (a.classList.contains("pic-zoom")) return;  // already opens in a new tab
+      if (extHref(a)) {
+        e.preventDefault();
+        var href = a.getAttribute("href") || "";
+        if (href && href !== "#") window.open(a.href, "_blank", "noopener,noreferrer");
+        return;
+      }
+      var h = a.getAttribute("href") || "";
+      if (a.classList.contains("wiki") || h === "#") {
+        e.preventDefault();
+        var target = a.getAttribute("data-mide-rel") || a.getAttribute("title") || "";
+        if (!target || target === "#") return;
+        goWiki(target);
+      }
+    }, true);
+  }
+  function goWiki(target) {
+    if (pvBin == null) { note("open a page to preview it"); return; }
+    fetch("/api/pv-go", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bin: pvBin, from: frame.dataset.rel || "", target: target }), cache: "no-store" })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) { note(x.j.error || "no page"); return; }
+        note("");
+        try { new BroadcastChannel("mide-preview").postMessage({ op: "open", bin: x.j.bin, rel: x.j.rel }); } catch (e) {}
+      })
+      .catch(function () { note("mira.ide is not answering"); });
+  }
+  frame.addEventListener("load", function () {
+    if (keepY != null) { try { frame.contentWindow.scrollTo(0, keepY); } catch (e) {} keepY = null; }
+    if (sh.live) applySheet();
+    wireNav();
+  });
+  function tick() {
+    fetch("/api/pv-last?since=" + Math.max(seq, 0), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      followDisk(j);
+      if (j.sheet && j.sheet.seq !== sh.seq) {
+        var first = sh.seq < 0;
+        sh = { seq: j.sheet.seq, name: j.sheet.name, live: !!j.sheet.live, href: j.sheet.href || "" };
+        if (!first || sh.live) applySheet();
+      }
+      if (j.bin != null) pvBin = j.bin;
+      if (seq < 0) { seq = j.seq; key = j.key; shown(j.rel, j.unfilled); return; }  // the frame already has it
+      if (j.seq === seq) return;
+      seq = j.seq; shown(j.rel, j.unfilled);
+      var w = frame.contentWindow, d = frame.contentDocument, main = d && d.getElementById("browserWindow");
+      if (j.key === key && main && j.body != null) {
+        var y = w.scrollY;
+        main.innerHTML = j.body;
+        w.scrollTo(0, y);
+      } else {
+        key = j.key;
+        try { keepY = j.rel === (frame.dataset.rel || j.rel) ? w.scrollY : 0; } catch (e) { keepY = 0; }
+        frame.dataset.rel = j.rel;
+        w.location.reload();
+      }
+    }).catch(function () { note("mira.ide is not answering"); }).then(function () { setTimeout(tick, 500); });
+  }
+  tick();
+})();
+</script>
+</body>
+</html>

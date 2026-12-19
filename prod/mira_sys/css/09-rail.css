@@ -1,0 +1,56 @@
+/* mira.ide - 09-rail. Host bin rail. Row shapes copied from DATBOX (dbx_sys/app.css .it/.bin/.card),
+   coloured from the MIRA theme so the rail follows the swatches. */
+:root { --mide-rail-w: 220px; --mide-tree-step: 12px; }
+.mide-rail {
+  grid-row: 1 / -1; grid-column: 1;
+  --dex-hover: var(--mira-select);
+  --dex-accent: var(--mira-accent);
+  --dex-mute: var(--mira-dim);
+  --dex-paper-deep: var(--mira-panel-2);
+  --dex-panel: var(--mira-bg);
+  --dex-ink: var(--mira-text);
+  --dex-cap-rule: var(--mira-edge);
+  --mira-rail-mark: inset 3px 0 0 var(--dex-accent);
+  min-height: 0; display: flex; flex-direction: column;
+  background: var(--mira-panel); border: 1px solid var(--mira-edge);
+  font-size: 12px;
+}
+.mide > :not(.mide-rail) { grid-column: 2; }
+.mide.rail-folded { grid-template-columns: minmax(0, 1fr); }
+.mide.rail-folded .mide-rail { display: none; }
+.mide.rail-folded > :not(.mide-rail) { grid-column: 1; }
+.mide-rail-open { display: none; cursor: pointer; font: inherit; color: var(--mira-dim); background: none; border: 1px solid var(--mira-edge); padding: 0 6px; }
+.mide.rail-folded .mide-rail-open { display: inline-block; }
+
+.mide-rail .col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mide-rail .col h4 { margin: 0; padding: 8px 10px 6px; font: 11px var(--mira-font-code); color: var(--dex-mute); letter-spacing: .08em; display: flex; align-items: center; gap: 6px; }
+.mide-rail .col h4 span { flex: 1; }
+.mide-rail h4 button { cursor: pointer; font: 11px var(--mira-font-code); color: var(--mira-text); background: none; border: 1px solid var(--mira-edge); padding: 1px 6px; }
+.mide-rail h4 button:hover { border-color: var(--dex-accent); }
+.mide-bins { padding: 0 6px 6px; border-bottom: 1px solid var(--dex-cap-rule); }
+.mide-rail-where { padding: 6px 10px 2px; font: 10px var(--mira-font-code); color: var(--mira-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mide-tree { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px 8px; }
+.mide-guide { padding: 6px 4px; font: 11px/1.5 var(--mira-font-code); color: var(--mira-dim); white-space: normal; }
+.mide-guide p { margin: 0 0 8px; }
+.mide-guide b { color: var(--mira-text); font-weight: normal; }
+
+/* DATBOX rows */
+.mide-rail .it { display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: var(--mira-r-5); cursor: pointer; margin-bottom: 2px; white-space: nowrap; overflow: hidden; }
+.mide-rail .it span:first-of-type { overflow: hidden; text-overflow: ellipsis; }
+.mide-rail .it:hover { background: var(--dex-hover); }
+.mide-rail .it.on { background: var(--dex-hover); color: var(--mira-text); box-shadow: var(--mira-rail-mark); }
+.mide-rail .bin::before { content: ""; flex: 0 0 12px; height: 10px; border: 2px solid var(--dex-mute); border-top-width: 4px; border-radius: var(--mira-r-2); box-sizing: border-box; }
+.mide-rail .bin.on::before { border-color: var(--dex-accent); }
+.mide-rail .it .n { margin-left: auto; font: 10px var(--mira-font-code); color: var(--dex-mute); }
+.mide-rail .card::before { content: ""; flex: 0 0 9px; height: 12px; border: 1px solid var(--dex-mute); border-radius: var(--mira-r-2); background: var(--dex-paper-deep); box-sizing: border-box; }
+.mide-rail .other { color: var(--dex-mute); font-style: italic; cursor: default; }
+.mide-rail .other:hover { background: none; }
+.mide-bin-x { margin-left: auto; visibility: hidden; cursor: pointer; font: inherit; color: var(--dex-mute); background: none; border: 0; padding: 0 2px; }
+.mide-rail .bin:hover .mide-bin-x { visibility: visible; }
+.mide-bin-x:hover { color: var(--mira-text); }
+
+/* tree */
+.mide-tree .it { padding-left: calc(7px + var(--d, 0) * var(--mide-tree-step)); }
+.mide-tree .dir::before { content: "\25B8"; flex: 0 0 9px; color: var(--dex-mute); font-size: 10px; }
+.mide-tree .dir.open::before { content: "\25BE"; }
+.mide-tree .other::before { content: ""; flex: 0 0 9px; }

@@ -1,0 +1,35 @@
+/* mira.ide - 11-push (MIRAPUSH). Bin right-click menu, link dialog, push preflight / conflicts / result.
+   MIRA tokens only, so it follows the swatches. */
+.bios-actions .mide-push-group[hidden] { display: none; }
+.bios-actions .mide-push-group .librarian-store.is-linked { color: var(--mira-accent); border-color: var(--mira-accent); }
+.mide-rail .it.bin.is-linked > span::after { content: " \2197"; color: var(--mira-accent); }
+.mide-push-help { color: var(--mira-dim); line-height: 1.5; }
+.mide-push-modal .librarian-modal-card { width: min(980px, 96vw); max-height: 88vh; }
+.mide-push-body { flex: 1; min-height: 80px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.mide-push-sec > h5 {
+  margin: 0 0 4px; font-family: var(--mira-font-label); font-size: var(--mira-size-label); font-weight: 400;
+  letter-spacing: 0.1em; color: var(--mira-mark); text-transform: lowercase;
+}
+.mide-push-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; color: var(--mira-text); }
+.mide-push-row code { font-family: var(--mira-font-code); overflow-wrap: anywhere; }
+.mide-push-row .n { margin-left: auto; color: var(--mira-faint); white-space: nowrap; }
+.mide-push-tag { font-family: var(--mira-font-label); font-size: var(--mira-size-label); padding: 0 4px; border: 1px solid var(--mira-edge); color: var(--mira-dim); }
+.mide-push-tag.is-new { color: var(--mira-accent); border-color: var(--mira-accent); }
+.mide-push-tag.is-conflict, .mide-push-tag.is-del { color: var(--mira-syn-key); border-color: var(--mira-syn-key); }
+.mide-push-skip { color: var(--mira-dim); }
+.mide-push-skip summary { cursor: pointer; }
+.mide-push-cf { border: 1px solid var(--mira-edge); padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+.mide-push-cf .why { color: var(--mira-mark); }
+.mide-push-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mide-push-sides > div { min-width: 0; display: flex; flex-direction: column; }
+.mide-push-sides b { font-family: var(--mira-font-label); font-size: var(--mira-size-label); font-weight: 400; color: var(--mira-dim); letter-spacing: 0.1em; }
+.mide-push-sides pre {
+  margin: 0; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: var(--mira-font-code); font-size: var(--mira-size); color: var(--mira-text);
+  background: var(--mira-bg); border: 1px solid var(--mira-edge); padding: 6px;
+}
+.mide-push-sides pre .dl { background: var(--mira-select); }
+.mide-push-pick { display: flex; gap: 14px; color: var(--mira-text); }
+.mide-push-opts { display: flex; gap: 16px; flex-wrap: wrap; color: var(--mira-dim); }
+.mide-push-opts[hidden] { display: none; }
+.mide-push-done a { color: var(--mira-accent); }

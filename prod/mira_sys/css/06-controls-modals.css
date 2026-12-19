@@ -1,0 +1,286 @@
+/* mira.ide - 06-controls-modals. Lifted from the original MIRA host sheet mira.css lines 716-984, unscoped. */
+/* =====================================================================
+   FOOTER  - file actions left | HOSTS CRATES HELP right
+   ===================================================================== */
+.bios-actions {
+  gap: 6px;
+  margin: 0 calc(-1 * var(--mira-gap));
+  padding: 5px var(--mira-pad);
+  background: var(--mira-panel);
+  border-top: 1px solid var(--mira-edge);
+}
+.bios-act-group {
+  gap: 4px;
+}
+.bios-act-group + .bios-act-group {
+  padding-left: 8px;
+  border-left: 1px solid var(--mira-edge);
+}
+.bios-act-help,
+.bios-act-group + .bios-act-help {
+  margin-left: auto;
+  margin-right: 0;
+  padding-right: 0;
+  background: var(--mira-panel);
+}
+.librarian-store,
+.bios-actions .librarian-store,
+.bios-act-help .librarian-store,
+.bios-act-lore .librarian-store,
+.readme-hosts-fab,
+.readme-crates-fab,
+.readme-help-fab {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 4px 6px;
+  margin: 0;
+  background: transparent;
+  color: var(--mira-text);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+.librarian-store:hover,
+.bios-actions .librarian-store:hover,
+.bios-act-help .librarian-store:hover {
+  background: var(--mira-bg);
+  color: var(--mira-text);
+  border-color: var(--mira-edge-hi);
+}
+.bios-act-help .librarian-store {
+  color: var(--mira-dim);
+}
+/* KEEP (primary) */
+.bios-act-primary .librarian-store,
+.bios-act-primary .readme-letter-edit-btn {
+  background: transparent;
+  color: var(--mira-accent);
+  border-color: var(--mira-accent);
+}
+.bios-act-primary .librarian-store:hover:not(:disabled),
+.bios-act-primary .readme-letter-edit-btn:hover:not(:disabled) {
+  background: var(--mira-accent);
+  color: var(--mira-accent-ink);
+  border-color: var(--mira-accent);
+}
+.bios-act-primary .librarian-store:disabled,
+.bios-act-primary .readme-letter-edit-btn:disabled {
+  color: var(--mira-faint);
+  border-color: var(--mira-edge);
+  background: transparent;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.bios-plus-toggle {
+  color: var(--mira-accent);
+  border-color: var(--mira-edge);
+}
+.bios-act-file.is-plus-collapsed:hover .bios-plus-tray,
+.bios-act-file.is-plus-collapsed:focus-within .bios-plus-tray {
+  background: var(--mira-panel);
+  border: 1px solid var(--mira-edge);
+}
+.librarian-hint,
+.librarian-status {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  color: var(--mira-dim);
+}
+.librarian-status:empty {
+  display: none;
+}
+
+/* =====================================================================
+   SIDE PANES  - hosts / crates / help / coat: bring onto the tokens
+   ===================================================================== */
+.readme-hosts-bar,
+.readme-crates-bar,
+#readmeHelpBar,
+#readmeCoatBar {
+  background: var(--mira-panel);
+  border-color: var(--mira-edge);
+  color: var(--mira-dim);
+}
+.readme-hosts-select,
+.readme-crates-mode,
+.readme-crates-q,
+.readme-coat-type-input,
+.readme-coat-font-select {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  color: var(--mira-text);
+  background: var(--mira-panel-2);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+.readme-coat-tab {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  color: var(--mira-dim);
+  background: transparent;
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+}
+.readme-coat-tab.is-on,
+.readme-coat-tab[aria-selected="true"] {
+  color: var(--mira-accent-ink);
+  background: var(--mira-accent);
+  border-color: var(--mira-accent);
+}
+
+/* modals (+ page, + folder, rename, + shell ...) */
+.librarian-modal-card {
+  background: var(--mira-panel);
+  color: var(--mira-text);
+  border: 1px solid var(--mira-edge-hi);
+  border-radius: 0;
+  box-shadow: var(--mira-modal-shadow);
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+}
+.librarian-modal-card > strong {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--mira-mark);
+}
+.librarian-modal-card label {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  color: var(--mira-dim);
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+}
+.librarian-modal-card .librarian-onto {
+  color: var(--mira-dim);
+}
+.librarian-modal-card input,
+.librarian-modal-card select,
+.librarian-modal-card textarea {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  color: var(--mira-text);
+  background: var(--mira-panel-2);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+.librarian-modal-card input:focus,
+.librarian-modal-card select:focus,
+.librarian-modal-card textarea:focus {
+  border-color: var(--mira-accent);
+  outline: none;
+}
+.librarian-modal-actions button {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  text-transform: uppercase;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--mira-dim);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+.librarian-modal-actions .librarian-store,
+.librarian-modal-actions [data-modal-ok] {
+  color: var(--mira-accent);
+  border-color: var(--mira-accent);
+}
+.librarian-modal-actions button:hover:not(:disabled) {
+  color: var(--mira-text);
+  border-color: var(--mira-edge-hi);
+  background: var(--mira-bg);
+}
+.librarian-modal-actions [data-modal-ok]:hover:not(:disabled) {
+  background: var(--mira-accent);
+  color: var(--mira-accent-ink);
+}
+.librarian-modal-actions button:disabled,
+.librarian-modal-actions [data-modal-ok]:disabled {
+  color: var(--mira-faint);
+  border-color: var(--mira-edge);
+  background: transparent;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* selects (old BIOS rules use !important, so these do too) */
+select {
+  font-family: var(--mira-font-ui) !important;
+  font-size: var(--mira-size) !important;
+  color: var(--mira-text) !important;
+  background-color: var(--mira-panel-2) !important;
+  background-image: linear-gradient(45deg, transparent 50%, var(--mira-dim) 50%),
+    linear-gradient(135deg, var(--mira-dim) 50%, transparent 50%) !important;
+  border: 1px solid var(--mira-edge) !important;
+}
+select:hover {
+  border-color: var(--mira-edge-hi) !important;
+  color: var(--mira-text) !important;
+}
+select:focus {
+  border-color: var(--mira-accent) !important;
+  color: var(--mira-text) !important;
+  box-shadow: none !important;
+}
+select option {
+  background: var(--mira-panel-2);
+  color: var(--mira-text);
+}
+
+/* MIRA's custom dropdowns (.bios-dd replaces the native selects) */
+.bios-dd-btn {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  letter-spacing: 0;
+  color: var(--mira-text);
+  background-color: var(--mira-panel-2);
+  background-image: linear-gradient(45deg, transparent 50%, var(--mira-dim) 50%),
+    linear-gradient(135deg, var(--mira-dim) 50%, transparent 50%);
+  border: 1px solid var(--mira-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+.bios-dd-btn:hover {
+  border-color: var(--mira-edge-hi);
+  color: var(--mira-text);
+}
+.bios-dd.is-open .bios-dd-btn,
+.bios-dd-btn:focus,
+.readme-crates-mode.bios-dd .bios-dd-btn,
+.bios-dd.readme-crates-mode .bios-dd-btn {
+  border-color: var(--mira-accent);
+  color: var(--mira-text);
+  box-shadow: none;
+}
+.readme-crates-mode.bios-dd .bios-dd-btn:not(:focus),
+.bios-dd.readme-crates-mode:not(.is-open) .bios-dd-btn:not(:focus) {
+  border-color: var(--mira-edge);
+}
+.bios-dd-list {
+  background: var(--mira-panel-2);
+  border: 1px solid var(--mira-edge-hi);
+  box-shadow: var(--mira-dd-shadow);
+}
+.bios-dd-opt {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  color: var(--mira-text);
+}
+.bios-dd-opt:hover,
+.bios-dd-opt.is-selected {
+  background: var(--mira-panel);
+  color: var(--mira-accent);
+}
+.bios-dd-opt.is-disabled,
+.bios-dd.is-host-off .bios-dd-btn,
+.bios-dd-opt.is-host-off {
+  color: var(--mira-faint);
+}

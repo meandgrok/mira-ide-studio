@@ -1,0 +1,91 @@
+/* mira.ide - 08-layout. Standalone layout + :root palette (the DEVOPS host sheet did this part). */
+/* body is a column: the DEX header (00-dex.css) on top, .mide takes the rest, so nothing sits under the chrome */
+.mide {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--mide-rail-w) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--mira-gap);
+  padding: var(--mira-gap);
+  box-sizing: border-box;
+}
+.librarian-head.bios-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.librarian-head .librarian-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mira-dim); }
+.bios-doors { display: flex; gap: 2px; }
+.readme-tab { cursor: pointer; }
+
+#readmePage { min-height: 0; display: flex; }
+.mide-face { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--mira-gap); }
+.mide-face[hidden] { display: none; }
+.readme-pane { display: flex; flex-direction: column; min-height: 0; }
+.readme-pane.is-yaml { flex: 0 0 28%; }
+.readme-pane.is-md, .readme-pane.is-css { flex: 1; }
+.readme-pane .CodeMirror { flex: 1; height: auto; min-height: 0; font-family: var(--mira-font-code); font-size: var(--mira-size-code); line-height: var(--mira-line-height); border: 1px solid var(--mira-edge); }
+
+#readmeCoatBar { display: flex; gap: 2px; }
+.readme-coat-split { flex: 1; min-height: 0; display: flex; }
+.readme-coat-split > * { flex: 1; min-width: 0; }
+.readme-coat-split[data-coat-tab="css"] .readme-coat-palette,
+.readme-coat-split[data-coat-tab="vars"] .readme-coat-editor { display: none; }
+
+.readme-coat-palette { overflow: auto; background: var(--mira-panel-2); border: 1px solid var(--mira-edge); padding: var(--mira-pad); }
+.readme-coat-group { margin-bottom: 14px; }
+.readme-coat-group .readme-coat-label { display: block; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--mira-edge); }
+.readme-coat-row { display: grid; grid-template-columns: 14em 1fr; align-items: center; gap: 6px; padding: 2px 0; }
+.readme-coat-row:has(.readme-coat-swatch) { grid-template-columns: 14em 34px 1fr; }
+.readme-coat-name { color: var(--mira-syn-key); overflow: hidden; text-overflow: ellipsis; }
+.readme-coat-hex { color: var(--mira-dim); }
+.readme-coat-row .readme-coat-swatch {
+  width: 30px; height: 18px; padding: 0;
+  border: 1px solid var(--mira-edge); border-radius: 0;
+  background: var(--sw, transparent); cursor: pointer;
+}
+.readme-coat-row .readme-coat-swatch:hover,
+.readme-coat-row .readme-coat-swatch:focus-visible { border-color: var(--mira-edge-hi); }
+.readme-coat-row input[type="text"] { font: inherit; color: var(--mira-text); background: var(--mira-bg); border: 1px solid var(--mira-edge); padding: 2px 4px; }
+.readme-coat-row input[type="text"]:focus { outline: none; border-color: var(--mira-edge-hi); }
+.readme-coat-adds { display: flex; gap: 6px; }
+.mide-empty { color: var(--mira-dim); padding: 10px 2px; line-height: 2; }
+
+.bios-actions { display: flex; align-items: center; gap: var(--mira-gap); }
+.librarian-store { cursor: pointer; }
+
+.CodeMirror-hints { background: var(--mira-panel); border: 1px solid var(--mira-edge-hi); box-shadow: none; border-radius: 0; font-family: var(--mira-font-code); font-size: var(--mira-size-code); }
+.CodeMirror-hint { color: var(--mira-text); border-radius: 0; }
+li.CodeMirror-hint-active { background: var(--mira-accent); color: var(--mira-accent-ink); }
+.CodeMirror-hint .mide-hint-val { margin-left: 1.5em; opacity: .6; }
+
+/* bin dialog */
+.mide-field { display: flex; align-items: center; gap: 8px; color: var(--mira-dim); }
+.mide-field input { flex: 1; min-width: 0; font: inherit; color: var(--mira-text); background: var(--mira-bg); border: 1px solid var(--mira-edge); padding: 4px 6px; }
+.mide-field input:focus { outline: none; border-color: var(--mira-edge-hi); }
+.mide-field[hidden] { display: none; }
+.mide-field select { flex: 1; min-width: 0; appearance: none; border-radius: 0; padding: 4px 22px 4px 6px; background-color: var(--mira-bg) !important; background-repeat: no-repeat; background-size: 4px 4px, 4px 4px; background-position: calc(100% - 12px) 50%, calc(100% - 8px) 50%; }
+.mide-bin-err { min-height: 1.2em; color: var(--mira-syn-key); }
+
+/* picker modal */
+.mide-modal { position: fixed; inset: 0; display: grid; place-items: center; background: var(--mira-scrim); z-index: 50; }
+.mide-modal[hidden] { display: none; }
+.mide-modal .librarian-modal-card { width: min(560px, 92vw); max-height: 80vh; display: flex; flex-direction: column; gap: 8px; background: var(--mira-panel); border: 1px solid var(--mira-edge-hi); padding: 12px; }
+.mide-pick-where { color: var(--mira-dim); overflow-wrap: anywhere; }
+.mide-pick-list { overflow: auto; min-height: 120px; display: flex; flex-direction: column; border: 1px solid var(--mira-edge); background: var(--mira-panel-2); }
+.mide-pick-list .bios-dd-opt { text-align: left; font: inherit; color: var(--mira-text); background: none; border: 0; padding: 4px 8px; cursor: pointer; }
+.mide-pick-list .bios-dd-opt:hover { background: var(--mira-select); }
+.mide-kind { color: var(--mira-faint); }
+.librarian-modal-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* colorpick popover: use mira's skin tokens, not the DEX caption set */
+.cp, .cp-pop {
+  --dex-paper: var(--mira-panel);
+  --dex-panel: var(--mira-panel-2);
+  --dex-panel-hi: var(--mira-bg);
+  --dex-ink: var(--mira-text);
+  --dex-mute: var(--mira-dim);
+  --dex-accent: var(--mira-accent);
+  --dex-chip-ink: var(--mira-accent-ink);
+  --dex-ghost-rule: var(--mira-edge);
+  --dex-cap-bg: var(--mira-panel);
+  --dex-font: var(--mira-font-ui);
+  --dex-radius: 0;
+}

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" data-theme="DEX_DARK" data-mira-theme="blue" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<title>MIRA - mira.ide</title>
+<link rel="stylesheet" href="/vendor/codemirror/codemirror.min.css">
+<link rel="stylesheet" href="/vendor/codemirror/theme/material-darker.min.css">
+<link rel="stylesheet" href="/vendor/codemirror/addon/hint/show-hint.min.css">
+<link rel="stylesheet" href="/css/00-dex.css">
+<link rel="stylesheet" href="/css/01-fonts.css">
+<link rel="stylesheet" href="/css/02-themes.css">
+<link rel="stylesheet" href="/css/03-chrome.css">
+<link rel="stylesheet" href="/css/04-tabs-swatches.css">
+<link rel="stylesheet" href="/css/05-editor-syntax.css">
+<link rel="stylesheet" href="/css/06-controls-modals.css">
+<link rel="stylesheet" href="/css/07-scrollbars.css">
+<link rel="stylesheet" href="/css/08-layout.css">
+<link rel="stylesheet" href="/css/09-rail.css">
+<link rel="stylesheet" href="/css/10-filemenu-preview.css">
+<link rel="stylesheet" href="/css/11-push.css">
+<link rel="stylesheet" href="/css/12-roles.css">
+<link rel="stylesheet" href="/mypi/libs/colorpick/colorpick.css">
+<script>
+try {
+  var _k = "dsc-pick:mira.ide";
+  if (!localStorage.getItem(_k)) {
+    localStorage.setItem(_k, JSON.stringify({code:"elle.www",name:"POCKET_WWW",scheme:"light",roms:["_all","mira.ide"],v:9}));
+  }
+} catch (e) {}
+</script>
+<script src="/skins/dsc-load.js" data-rom="mira.ide" data-pick></script>
+</head>
+<body>
+<header class="dex-shell" data-deck-chrome data-deck-drag data-deck-drag-root data-deck-controls="min,max,close">
+  <span class="dex-shell-spine" aria-hidden="true"></span>
+  <span class="chip dex-shell-chip" data-deck-menu title="Menu">MIRA</span>
+  <span class="title dex-shell-mark" data-shell-stamp="EDITOR">MIRA IDE</span>
+  <span class="spacer"></span>
+  <span class="dex-shell-tape" aria-hidden="true"></span>
+  <div data-deck-window-controls></div>
+</header>
+<div class="librarian is-readme mide">
+  <aside class="mide-rail" id="rail">
+    <div class="col">
+      <h4><span>HOST BINS</span><button id="binAdd" title="add a bin: a folder on this computer that holds your site">+ bin</button><button id="railFold" title="hide the bin list (the &rsaquo; bins button at the top brings it back)">&lsaquo; hide</button></h4>
+      <div class="mide-bins" id="bins"></div>
+      <div class="mide-rail-where" id="railWhere"></div>
+      <div class="mide-tree" id="tree"></div>
+    </div>
+  </aside>
+  <header class="librarian-head bios-id">
+    <button class="mide-rail-open" id="railOpen" title="show the bin list">&rsaquo; bins</button>
+    <strong>MIRA</strong>
+    <span class="librarian-path" id="path">nothing open</span>
+    <label class="mira-theme-lab" for="miraTheme">theme</label>
+    <select id="miraTheme" class="mira-theme" title="theme"></select>
+    <span class="mira-help-wrap">
+      <button type="button" class="mira-help" id="miraHelp" title="Learn and help (opens in your browser)" aria-haspopup="menu" aria-expanded="false">help</button>
+      <div id="miraHelpMenu" class="mira-help-menu" hidden role="menu">
+        <button type="button" role="menuitem" data-help="https://be.imported.to/learn">Learn</button>
+        <button type="button" role="menuitem" data-help="https://be.imported.to/help">Help</button>
+      </div>
+    </span>
+  </header>
+
+  <nav class="bios-doors">
+    <button class="readme-tab" data-face="page">page</button>
+    <button class="readme-tab" data-face="css">css</button>
+  </nav>
+
+  <main id="readmePage">
+    <section class="mide-face" data-face-body="page">
+      <div class="readme-pane is-yaml">
+        <div class="readme-pane-bar">headers - yaml</div>
+        <textarea class="readme-headers" id="hdr" spellcheck="false"></textarea>
+      </div>
+      <div class="readme-pane is-md">
+        <div class="readme-pane-bar">page - markdown</div>
+        <textarea class="librarian-letter" id="md" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <section class="mide-face" data-face-body="css">
+      <div id="readmeCoatBar" role="tablist">
+        <button class="readme-coat-tab" role="tab" data-coat-tab="css">css</button>
+        <button class="readme-coat-tab" role="tab" data-coat-tab="vars">vars</button>
+      </div>
+      <div class="readme-coat-split" id="readmeCoatSplit">
+        <div class="readme-pane is-css readme-coat-editor">
+          <div class="readme-pane-bar" id="sheetBar">sheet</div>
+          <textarea class="librarian-leaf" id="css" spellcheck="false"></textarea>
+        </div>
+        <div class="readme-coat-palette" id="palette"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bios-actions">
+    <span class="bios-act-group"><button class="librarian-store" id="openBtn">open</button></span>
+    <span class="bios-act-group mide-push-group" id="pushGroup" hidden><button class="librarian-store" id="pushBtn" title="push this bin to be.imported">push</button></span>
+    <span class="bios-act-group bios-act-primary"><button class="librarian-store readme-letter-edit-btn" id="keepBtn" title="KEEP saves this page to its file (Ctrl+S). Nothing is written until you press KEEP.">KEEP</button></span>
+    <span class="librarian-status" id="status"></span>
+    <span class="bios-act-group mide-pv-group"><button class="librarian-store" id="pvBtn" title="preview: this page as DEVOPS paints it (unsaved text too)">preview</button></span>
+  </footer>
+</div>
+
+<div class="mide-modal" id="picker" hidden>
+  <div class="librarian-modal-card">
+    <strong id="pickTitle">open a sheet</strong>
+    <div class="librarian-path mide-pick-where" id="pickWhere"></div>
+    <div class="mide-pick-list" id="pickList"></div>
+    <div class="librarian-modal-actions">
+      <button id="pickNew">+ new sheet</button>
+      <button data-modal-cancel id="pickCancel">close</button>
+    </div>
+  </div>
+</div>
+
+<div class="mide-modal" id="binDlg" hidden>
+  <div class="librarian-modal-card">
+    <strong>add a host bin</strong>
+    <label class="mide-field">folder<input id="binPath" spellcheck="false" placeholder="C:\path\to\folder"></label>
+    <label class="mide-field">name<input id="binName" spellcheck="false" placeholder="folder name"></label>
+    <div class="mide-bin-err" id="binErr"></div>
+    <div class="librarian-modal-actions">
+      <button id="binBrowse">browse...</button>
+      <button id="binCancel" data-modal-cancel>cancel</button>
+      <button id="binOk">add</button>
+    </div>
+  </div>
+</div>
+
+<div class="mide-ctx" id="fileMenu" role="menu" hidden>
+  <div class="mide-ctx-where" id="fileMenuWhere"></div>
+  <button role="menuitem" data-fs-act="new">new file</button>
+  <button role="menuitem" data-fs-act="mkdir">new folder</button>
+  <button role="menuitem" data-fs-act="shell" title="the shell every page in this folder wears (put &lt;insert: paper&gt; where the page goes)">new _shell.sky</button>
+  <button role="menuitem" data-fs-act="style" title="this folder's look: plain CSS, loads on every page here and below">new style.viz</button>
+  <button role="menuitem" data-fs-act="rename">rename</button>
+  <button role="menuitem" data-fs-act="trash">delete</button>
+</div>
+
+<div class="mide-ctx" id="binMenu" role="menu" hidden>
+  <div class="mide-ctx-where" id="binMenuWhere"></div>
+  <button role="menuitem" data-bin-act="link">link to be.imported...</button>
+  <button role="menuitem" data-bin-act="push">push to be.imported...</button>
+  <button role="menuitem" data-bin-act="unlink">unlink from be.imported</button>
+</div>
+
+<div class="mide-modal" id="linkDlg" hidden>
+  <div class="librarian-modal-card">
+    <strong>link to be.imported</strong>
+    <div class="librarian-path mide-pick-where" id="linkWhere"></div>
+    <label class="mide-field">site<input id="linkSite" spellcheck="false" placeholder="https://be.imported.to"></label>
+    <label class="mide-field">push key<input id="linkKey" type="password" spellcheck="false" autocomplete="off" placeholder="bip_..."></label>
+    <div class="mide-push-help">Make a push key on your be.imported <b>account</b> page (push keys), then paste it here once.
+      mira keeps it sealed on this computer, outside the bin, and never shows it again.</div>
+    <div class="mide-bin-err" id="linkErr"></div>
+    <div class="librarian-modal-actions">
+      <button data-modal-cancel id="linkCancel">cancel</button>
+      <button data-modal-ok id="linkOk">link</button>
+    </div>
+  </div>
+</div>
+
+<div class="mide-modal mide-push-modal" id="pushDlg" hidden>
+  <div class="librarian-modal-card">
+    <strong id="pushTitle">push to be.imported</strong>
+    <div class="librarian-path mide-pick-where" id="pushWhere"></div>
+    <div class="mide-push-body" id="pushBody"></div>
+    <div class="mide-push-opts" id="pushOpts">
+      <label><input type="checkbox" id="pushDeletes"> also delete on the site what I deleted here</label>
+      <label><input type="checkbox" id="pushDraft"> as drafts (don't publish)</label>
+    </div>
+    <div class="mide-bin-err" id="pushErr"></div>
+    <div class="librarian-modal-actions">
+      <button data-modal-cancel id="pushCancel">cancel</button>
+      <button data-modal-ok id="pushOk">push &amp; publish</button>
+    </div>
+  </div>
+</div>
+
+<div class="mide-modal" id="nameDlg" hidden>
+  <div class="librarian-modal-card">
+    <strong id="nameTitle">name</strong>
+    <div class="librarian-path mide-pick-where" id="nameWhere"></div>
+    <label class="mide-field">name<input id="nameIn" spellcheck="false"></label>
+    <label class="mide-field" id="nameTypeRow" hidden>type<select id="nameType">
+      <option>.sky</option><option>.md</option><option>.rosedoc</option><option>.txt</option><option>.viz</option><option>.css</option>
+    </select></label>
+    <div class="mide-bin-err" id="nameErr"></div>
+    <div class="librarian-modal-actions">
+      <button data-modal-cancel id="nameCancel">cancel</button>
+      <button data-modal-ok id="nameOk">ok</button>
+    </div>
+  </div>
+</div>
+
+<div class="mide-modal" id="askDlg" hidden>
+  <div class="librarian-modal-card">
+    <strong id="askTitle">delete</strong>
+    <div class="mide-ask-text" id="askText"></div>
+    <div class="librarian-modal-actions">
+      <button data-modal-cancel id="askCancel">keep it</button>
+      <button data-modal-ok id="askOk">move to .trash</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="coatFonts"></datalist>
+
+<script src="/vendor/codemirror/codemirror.min.js"></script>
+<script src="/vendor/codemirror/addon/mode/overlay.min.js"></script>
+<script src="/vendor/codemirror/addon/selection/active-line.min.js"></script>
+<script src="/vendor/codemirror/mode/yaml/yaml.min.js"></script>
+<script src="/vendor/codemirror/mode/xml/xml.min.js"></script>
+<script src="/vendor/codemirror/mode/markdown/markdown.min.js"></script>
+<script src="/vendor/codemirror/mode/css/css.min.js"></script>
+<script src="/vendor/codemirror/addon/hint/show-hint.min.js"></script>
+<script src="/vendor/codemirror/addon/hint/css-hint.min.js"></script>
+<script src="/mypi/libs/colorpick/colorpick.js"></script>
+<script src="/app.js?v=20261122-savekeys"></script>
+</body>
+</html>

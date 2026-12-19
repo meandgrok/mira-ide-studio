@@ -1,0 +1,83 @@
+/* mira.ide - 03-chrome. Lifted from the original MIRA host sheet mira.css lines 215-296, unscoped. */
+/* =====================================================================
+   BODY + WINDOW
+   ===================================================================== */
+body {
+  --booth: var(--mira-bg);
+  --booth-hi: var(--mira-panel);
+  --slip: var(--mira-bg);
+  --slip-pink: var(--mira-bg);
+  --rule: var(--mira-edge);
+  --ink: var(--mira-text);
+  --stamp: var(--mira-accent);
+  --ok: var(--mira-bg);
+  --mute: var(--mira-dim);
+  background: var(--mira-bg);
+  color: var(--mira-text);
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  line-height: 1.3;
+  -webkit-font-smoothing: auto;
+  border-left: 1px solid var(--mira-edge);
+}
+body,
+*,
+html .wwwExplorer_chrome,
+html .wwwExplorer_chrome * {
+  text-shadow: none !important;
+}
+button,
+input,
+select,
+textarea {
+  font-family: var(--mira-font-ui);
+}
+
+/* popped-out MIRA window chrome */
+html body,
+html .go-shell,
+html .wwwExplorer_stage {
+  background: var(--mira-bg);
+}
+html .wwwExplorer_chrome {
+  background: var(--mira-bg);
+}
+html .wwwExplorer_windowTitleBar {
+  margin: 0;
+  min-height: 0;
+  padding: 5px 8px;
+  background: var(--mira-panel);
+  background-image: none;
+  border: 0;
+  border-bottom: 1px solid var(--mira-edge);
+  color: var(--mira-text);
+}
+html .wwwExplorer_title {
+  font-family: var(--mira-font-ui);
+  font-size: var(--mira-size);
+  color: var(--mira-dim);
+  letter-spacing: 0.02em;
+}
+html .wwwExplorer_mark {
+  font-family: var(--mira-font-label);
+  font-size: var(--mira-size-label);
+  letter-spacing: 0.08em;
+  padding: 3px 6px;
+  background: var(--mira-mark);
+  color: var(--mira-accent-ink);
+  border: 0;
+  box-shadow: none;
+}
+html .sheet-resize {
+  color: var(--mira-faint);
+}
+
+/* the composer is now a flat body, not a white bezel */
+.librarian-composer {
+  background: var(--mira-bg);
+  border: 0;
+  margin: 0;
+  padding: var(--mira-gap) var(--mira-gap) 0;
+  gap: var(--mira-gap);
+  color: var(--mira-text);
+}
