@@ -45,7 +45,7 @@ class MideCliTests(unittest.TestCase):
         rc, st = self.run_cli("status")
         self.assertEqual(rc, 0)
         self.assertEqual(st["sku"], "mira.ide")
-        self.assertEqual(st["version"], "0.1.0")
+        self.assertEqual(st["version"], "0.1.1")
         self.assertEqual(st["bin_count"], 0)
 
         rc, b0 = self.run_cli("bins")

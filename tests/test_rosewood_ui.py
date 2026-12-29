@@ -54,7 +54,7 @@ class RosewoodUiTests(unittest.TestCase):
         m = json.loads((REPO / "rom.manifest").read_text(encoding="utf-8"))
         self.assertEqual(m["title"], "miraIDE")
         self.assertEqual(m["sku"], "mira.ide")
-        self.assertEqual(m["version"], "0.1.0")
+        self.assertEqual(m["version"], "0.1.1")
         self.assertEqual(m["cli"]["name"], "mide")
         self.assertEqual(m["cli"]["script"], "mide.py")
         self.assertEqual(m["drive"]["manual"], "DRIVE.md")

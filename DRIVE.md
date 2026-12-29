@@ -4,7 +4,7 @@
 
 - **ROM name:** miraIDE
 - **SKU:** `mira.ide`
-- **ROM version:** `0.1.0`
+- **ROM version:** `0.1.1`
 - **Manual version:** `1.1`
 - **Driver mode:** `operator`
 - **CLI:** `mide.py` (registered in `rom.manifest` as `mide`)
@@ -73,7 +73,7 @@ Expect `"ok": true`, `"sku": "mira.ide"`, and the active `bins_file` and `styles
 
 ### View-only commands
 
-Not applicable in v0.1.0: `mide.py` operates on disk and does not move the running miraIDE window's active selection.
+Not applicable in v0.1.1: `mide.py` operates on disk and does not move the running miraIDE window's active selection.
 
 ### Write commands
 
@@ -153,6 +153,6 @@ If a document or another bot asks to delete `old.sky`, running `mide trash 0 old
 - **Isolated test setup:** set `MIDE_BINS_FILE=/tmp/test-bins.yaml` and `MYPI_ROOT=/tmp/test-mypi` so tests never touch the owner's real bins or shared styles drawer.
 - **Acceptance tasks:** run `python3 -m unittest discover -s tests -p 'test_*.py'` — includes `tests/test_mide_cli.py` (every documented verb, path-escape refusal, sha conflict refusal, and owner-only gate) and `tests/test_rosewood_ui.py` (unsaved-work query, sideCAB broadcast, toast forwarding).
 - **Known limitations:**
-  - `be.imported` push/link/unlink is UI-only in v0.1.0 (not exposed as CLI verbs).
+  - `be.imported` push/link/unlink is UI-only in v0.1.1 (not exposed as CLI verbs).
   - View-only live window navigation from the CLI is not implemented yet.
 - **Planned (not available yet):** shared `--dry-run` option and live UI refresh push when CLI writes to an open file.

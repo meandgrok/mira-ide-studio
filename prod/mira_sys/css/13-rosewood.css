@@ -1004,6 +1004,33 @@ body {
   border-color: var(--dex-role-danger);
 }
 
+/* ---------- Wide and medium windows ---------- */
+/* The shared skins give .rw-canvas a wide reading margin. The editor fills its
+   own side of the window; #readmePage keeps its smaller inner inset. */
+@media (min-width: 721px) {
+  html body .librarian.is-readme.mide > .rw-canvas {
+    padding: 0;
+    margin: 0;
+  }
+
+  html body .mide > .rw-canvas > .rw-canvas-head {
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    margin: 0;
+  }
+
+  html body .mide > .rw-canvas > .rw-canvas-head > .rw-crumb {
+    display: block;
+    margin: 0;
+  }
+
+  html body .mide > .rw-canvas > .rw-status-bar {
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+}
+
 /* ---------- Narrow windows ---------- */
 @media (max-width: 720px) {
   html, body { width: 100%; max-width: 100%; overflow: hidden; }

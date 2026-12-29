@@ -20,7 +20,7 @@ if str(SYS_DIR) not in sys.path:
 
 import server as srv  # noqa: E402
 
-ROM_VERSION = "0.1.0"
+ROM_VERSION = "0.1.1"
 
 
 def _emit(data: Any, as_json: bool, plain: str = "") -> int:
