@@ -38,10 +38,12 @@ from __future__ import annotations
 import base64
 import contextlib
 import hashlib
+import ipaddress
 import json
 import mimetypes
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -759,12 +761,74 @@ def paint_preview(bin_index: int, rel: str, headers: str, markdown: str, nav: bo
             "nav": bool(nav)}
 
 
+_AUTHORITY = re.compile(r"(\[[0-9a-fA-F:.]+\]|[A-Za-z0-9.-]+)(?::([0-9]{1,5}))?")
+
+def _host_allowed(h, host: str) -> bool:
+    m = _AUTHORITY.fullmatch(host)
+    if not m:
+        return False
+    name = m.group(1).lower()
+    port = int(m.group(2)) if m.group(2) else 80
+    if port != h.server.server_address[1]:
+        return False
+    if name in ("127.0.0.1", "localhost", "[::1]"):
+        return True
+    if not LAN_ON:
+        return False
+    try:
+        ip = ipaddress.ip_address(name.strip("[]"))
+    except ValueError:
+        machine = socket.gethostname().lower()
+        local = {machine, machine.split(".")[0], machine.split(".")[0] + ".local"}
+        return name in local
+    return any(ip in net for net in lan_gate.HOME_NETS)
+
+def request_guard(h) -> tuple[int, str] | None:
+    """Shared check before any route, including the LAN sign-in gate."""
+    hosts = h.headers.get_all("Host") or []
+    if len(hosts) != 1 or not _host_allowed(h, hosts[0]):
+        return 421, "miraIDE answers only on this computer's own addresses"
+    if h.command in ("GET", "HEAD", "OPTIONS"):
+        return None
+    origins = h.headers.get_all("Origin") or []
+    if len(origins) > 1 or (origins and origins[0].lower() != "http://" + hosts[0].lower()):
+        return 403, "miraIDE does not accept changes from another website"
+    fetch_site = (h.headers.get("Sec-Fetch-Site") or "").lower()
+    if fetch_site and fetch_site not in ("same-origin", "none"):
+        return 403, "miraIDE does not accept changes from another website"
+    types = h.headers.get_all("Content-Type") or []
+    if len(types) != 1 or types[0].split(";", 1)[0].strip().lower() != "application/json":
+        return 415, "miraIDE accepts changes only as application/json"
+    return None
+
+def refuse_request(h, code: int, message: str) -> None:
+    h.close_connection = True
+    # Drain a small unread body so closing the socket does not discard the response.
+    try:
+        n = int(h.headers.get("Content-Length") or 0)
+    except ValueError:
+        n = 0
+    if 0 < n <= 65536 and not h.headers.get("Expect"):
+        old = h.connection.gettimeout()
+        try:
+            h.connection.settimeout(0.5)
+            h.rfile.read(n)
+        except OSError:
+            pass
+        finally:
+            h.connection.settimeout(old)
+    h._json(code, {"ok": False, "error": message})
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
     def parse_request(self) -> bool:
         if not super().parse_request():
+            return False
+        refused = request_guard(self)
+        if refused:
+            refuse_request(self, *refused)
             return False
         if not LAN_ON:
             return True

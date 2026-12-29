@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import html
+import json
 import ipaddress
 import time
 from typing import Any
@@ -129,11 +130,28 @@ button:hover {{ background: var(--dex-accent-lo); }}
 </style></head><body>
 <header><span class="chip">{c}</span><span class="title">{t}</span></header>
 <main><form method="post" action="{LOGIN}">
+<p class="err" id="loginError" role="alert"></p>
 <h1>{t} is on the home network</h1><p>Enter the passphrase to come in.</p>{e}
 <input name="pass" type="password" placeholder="passphrase" autocomplete="current-password" autofocus required>
 <input type="hidden" name="next" value="{html.escape(nxt, quote=True)}">
 <button type="submit">Come in</button>
-</form></main></body></html>"""
+</form></main><script>
+document.querySelector("form").addEventListener("submit", function (e) {{
+  e.preventDefault();
+  var f = e.currentTarget;
+  fetch("/__lan/login", {{
+    method: "POST", headers: {{"Content-Type": "application/json"}},
+    body: JSON.stringify({{pass: f.elements["pass"].value, next: f.elements["next"].value}})
+  }}).then(function (r) {{
+    return r.json().then(function (d) {{
+      if (r.ok && d.ok) {{ window.location.href = d.next; return; }}
+      throw new Error(d.error || "Could not sign in.");
+    }});
+  }}).catch(function (err) {{
+    document.getElementById("loginError").textContent = err.message || "Could not sign in.";
+  }});
+}});
+</script></body></html>"""
     return page.encode("utf-8")
 
 
@@ -147,20 +165,24 @@ def gate(h: Any, secret: str, cookie: str, title: str, chip: str) -> bool:
     if path == LOGIN:
         if h.command == "POST":
             try:
-                n = min(int(h.headers.get("Content-Length") or 0), 8192)
-            except ValueError:
-                n = 0
-            form = parse_qs(h.rfile.read(n).decode("utf-8", "replace")) if n > 0 else {}
-            given = (form.get("pass") or [""])[0]
-            nxt = _safe_next((form.get("next") or ["/"])[0])
+                n = int(h.headers.get("Content-Length") or 0)
+                if n < 0 or n > 8192:
+                    raise ValueError("bad length")
+                form = json.loads(h.rfile.read(n).decode("utf-8"))
+                if not isinstance(form, dict) or not isinstance(form.get("pass"), str):
+                    raise ValueError("bad login")
+            except (ValueError, UnicodeError):
+                _send(h, 400, b'{"ok":false,"error":"invalid sign-in request"}', "application/json; charset=utf-8")
+                return False
+            given = form["pass"]
+            nxt = _safe_next(str(form.get("next") or "/"))
             if secret and hmac.compare_digest(given.encode("utf-8"), secret.encode("utf-8")):
-                _send(h, 303, b"", "text/plain", {
-                    "Location": nxt,
+                _send(h, 200, json.dumps({"ok": True, "next": nxt}).encode("utf-8"), "application/json; charset=utf-8", {
                     "Set-Cookie": f"{cookie}={NAME}.{_sign(secret, NAME)}; Path=/; Max-Age={MAX_AGE}; HttpOnly; SameSite=Lax",
                 })
                 return False
             time.sleep(1.0)  # slow down guessing
-            _send(h, 401, _form(title, chip, nxt, "That passphrase didn't match."), "text/html; charset=utf-8")
+            _send(h, 401, b'{"ok":false,"error":"That passphrase didn\'t match."}', "application/json; charset=utf-8")
             return False
         _send(h, 200, _form(title, chip, _safe_next((parse_qs(urlparse(h.path).query).get("next") or ["/"])[0])),
               "text/html; charset=utf-8")
