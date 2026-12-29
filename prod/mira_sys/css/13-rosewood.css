@@ -1046,3 +1046,46 @@ body {
   .rw-status-bar > span { min-width: 0; overflow-wrap: anywhere; }
   .rw-menu { max-width: calc(100vw - 12px); box-sizing: border-box; }
 }
+
+/* ---------- Form fields, keyboard focus and line numbers ---------- */
+html body #binForm .mide-field input#binName,
+html body #binForm .mide-field input#binPath {
+  border: 1px solid var(--mira-dim) !important;
+}
+html body #binForm .mide-field input#binName:focus,
+html body #binForm .mide-field input#binPath:focus {
+  border-color: var(--mira-text) !important;
+  outline: 2px solid var(--mira-text) !important;
+  outline-offset: 2px !important;
+}
+
+html body :is(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--mira-text) !important;
+  outline-offset: 2px;
+}
+html body .mide-rail :is(.it, button):focus-visible,
+html body [role="menuitem"]:focus-visible {
+  outline: 2px solid var(--mira-text) !important;
+  outline-offset: -2px;
+}
+html body .rw-rail-search:has(input:focus-visible) {
+  outline: 2px solid var(--mira-text) !important;
+  outline-offset: 1px;
+}
+html body .rw-rail-search input:focus-visible {
+  outline: none !important;
+}
+html body .CodeMirror-code .CodeMirror-linenumber,
+html body .CodeMirror .CodeMirror-linenumber,
+html body .CodeMirror .CodeMirror-activeline-gutter .CodeMirror-linenumber {
+  color: var(--mira-dim) !important;
+  opacity: 1 !important;
+}
+html body .CodeMirror .CodeMirror-activeline-gutter .CodeMirror-linenumber {
+  color: var(--mira-text) !important;
+}
+html body .CodeMirror.CodeMirror-focused {
+  outline: 2px solid var(--mira-text) !important;
+  outline-offset: -2px;
+}
+html body .CodeMirror textarea:focus-visible { outline: none !important; }

@@ -386,6 +386,7 @@
   // ---------- faces ----------
   function setFace(f) {
     face = f === "css" ? "css" : "page";
+    markOpen();
     $$(".readme-tab").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-face") === face); });
     $$("[data-face-body]").forEach(function (s) { s.hidden = s.getAttribute("data-face-body") !== face; });
     try { localStorage.setItem("mide.face", face); } catch (e) {}
@@ -498,6 +499,10 @@
       else if (j._status === 409) status("not kept: the file changed on disk since you opened it. Reopen it first.", true);
       else status("not kept: " + (j.error || j._status), true);
       showPath();
+    }).catch(function () {
+      var name = face === "page" ? (page && page.rel) : (sheet && (sheet.rel != null ? sheet.rel : sheet.name));
+      status("Could not save" + (name ? " " + name : "") + ": miraIDE could not reach the server or read its response. Your text is still here and unsaved. Try KEEP again when the server is back.", true);
+      showPath();
     });
   }
   $("#keepBtn").addEventListener("click", keep);
@@ -574,7 +579,7 @@
 
   function renderBins() {
     $("#bins").innerHTML = bins.map(function (b, i) {
-      return '<div class="it bin' + (i === active ? " on" : "") + '" data-bin="' + i + '" data-tip="' + escapeHtml(b.root) + '">' +
+      return '<div class="it bin' + (i === active ? " on" : "") + '" tabindex="0" data-bin="' + i + '" data-tip="' + escapeHtml(b.root) + '">' +
         RW.icon("folder") +
         "<span>" + escapeHtml(b.name) + '</span><button type="button" class="mide-bin-x" data-unbin="' + i + '" data-tip="Remove from list (folder stays on disk)" aria-label="Remove bin">' + RW.icon("x") + '</button></div>';
     }).join("") || '<div class="mide-empty">No bins yet. Click <b>+ Bin</b> to add a project folder.</div>';
@@ -618,6 +623,13 @@
     try { localStorage.setItem(BIN_KEY, bins[active].root); } catch (err) {}
     if ($("#railSearch")) $("#railSearch").value = "";
     renderBins(); renderTree(); pushRefresh();
+  });
+
+  $("#bins").addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".it.bin[data-bin]")) {
+      e.preventDefault();
+      e.target.click();
+    }
   });
 
   // In-place search inside active bin (Ctrl+K)
@@ -681,15 +693,32 @@
     }
     t.appendChild(kids("", 0));
   }
+  function treeRows() {
+    return $$("#tree .it[data-rel]");
+  }
+  function setTreeTab(row) {
+    treeRows().forEach(function (n) { n.tabIndex = n === row ? 0 : -1; });
+  }
   function markOpen() {
-    $$("#tree .it.on").forEach(function (n) { n.classList.remove("on"); });
-    var pr = page && page.bin === active ? page.rel : null;
-    var sr = sheet && sheet.rel != null && sheet.bin === active ? sheet.rel : null;
-    if (pr == null && sr == null) return;
-    $$("#tree .it.card").forEach(function (n) {
-      var r = n.dataset.rel;
-      if (isSiteSheet(n.dataset.kind) ? r === sr : r === pr) n.classList.add("on");
+    var selected = null;
+    if (face === "page" && page && page.bin === active) selected = { rel: page.rel, sheet: false };
+    else if (face === "css" && sheet && sheet.rel != null && sheet.bin === active) selected = { rel: sheet.rel, sheet: true };
+    var tree = $("#tree"), rows = treeRows();
+    tree.setAttribute("role", "tree");
+    tree.setAttribute("aria-label", "Files");
+    $$("#tree .mide-kids").forEach(function (n) { n.setAttribute("role", "none"); });
+    rows.forEach(function (n) {
+      var on = !!selected && n.dataset.rel === selected.rel &&
+        (isSiteSheet(n.dataset.kind) === selected.sheet) && n.classList.contains("card");
+      n.classList.toggle("on", on);
+      n.setAttribute("role", "treeitem");
+      n.setAttribute("aria-selected", on ? "true" : "false");
+      n.setAttribute("aria-level", String(+(n.style.getPropertyValue("--d") || 0) + 1));
+      if (n.dataset.kind === "dir") n.setAttribute("aria-expanded", n.classList.contains("open") ? "true" : "false");
     });
+    var focused = rows.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
+    var previous = rows.filter(function (n) { return n.getAttribute("tabindex") === "0"; })[0];
+    setTreeTab(focused || rows.filter(function (n) { return n.classList.contains("on"); })[0] || previous || rows[0] || null);
   }
   $("#tree").addEventListener("click", function (e) {
     var row = e.target.closest(".it[data-rel]");
@@ -699,10 +728,12 @@
       var depth = +(row.style.getPropertyValue("--d") || 0);
       if (openDirs[rel]) {
         delete openDirs[rel]; row.classList.remove("open");
+        row.setAttribute("aria-expanded", "false");
         var k = row.nextElementSibling;
         if (k && k.classList.contains("mide-kids")) k.remove();
       } else {
         openDirs[rel] = 1; row.classList.add("open");
+        row.setAttribute("aria-expanded", "true");
         row.after(kids(rel, depth + 1));
       }
       return;
@@ -710,6 +741,45 @@
     if (kind === "md" || kind === "sky" || kind === "rosedoc" || kind === "txt") openPage(active, bins[active].name, rel);
     else if (isSiteSheet(kind)) openSiteSheet(active, bins[active].name, rel);
     else status(row.textContent + " is not a page", true);
+  });
+
+  $("#tree").addEventListener("focusin", function (e) {
+    var row = e.target.closest(".it[data-rel]");
+    if (row) setTreeTab(row);
+  });
+  $("#tree").addEventListener("keydown", function (e) {
+    var row = e.target.closest(".it[data-rel]");
+    if (!row || e.target !== row || e.ctrlKey || e.metaKey || e.altKey) return;
+    var rows = treeRows(), i = rows.indexOf(row), next = null;
+    if (e.key === "ArrowDown") next = rows[Math.min(rows.length - 1, i + 1)];
+    else if (e.key === "ArrowUp") next = rows[Math.max(0, i - 1)];
+    else if (e.key === "Home") next = rows[0];
+    else if (e.key === "End") next = rows[rows.length - 1];
+    else if (e.key === "ArrowRight") {
+      if (row.dataset.kind === "dir") {
+        if (!row.classList.contains("open")) row.click();
+        else {
+          var child = row.nextElementSibling;
+          if (child && child.classList.contains("mide-kids")) next = child.querySelector(".it[data-rel]");
+        }
+      }
+    } else if (e.key === "ArrowLeft") {
+      if (row.dataset.kind === "dir" && row.classList.contains("open")) row.click();
+      else {
+        var parent = row.parentElement;
+        if (parent && parent.dataset.of) {
+          next = rows.filter(function (n) { return n.dataset.rel === parent.dataset.of; })[0] || null;
+        }
+      }
+    } else if (e.key === "Enter" || e.key === " ") {
+      row.click();
+    } else if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+      var box = row.getBoundingClientRect();
+      row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: box.left + 20, clientY: box.bottom }));
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (next) { setTreeTab(next); next.focus(); }
   });
 
   // ---------- rail right-click: new file / new folder / rename / delete ----------
