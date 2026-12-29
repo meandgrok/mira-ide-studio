@@ -558,9 +558,18 @@
       btn.setAttribute("aria-label", tip);
       RW.setTip(btn, tip, "Ctrl+B");
     }
-    try { localStorage.setItem("mide.rail", open ? "open" : "folded"); } catch (e) {}
+    if (!narrowRail.matches) {
+      try { localStorage.setItem("mide.rail", open ? "open" : "folded"); } catch (e) {}
+    }
     setTimeout(function () { [edHdr, edMd, edCss].forEach(function (e) { e.refresh(); }); }, 150);
   }
+  var narrowRail = window.matchMedia("(max-width: 720px)");
+  function savedRailOpen() {
+    try { return localStorage.getItem("mide.rail") !== "folded"; } catch (e) { return true; }
+  }
+  narrowRail.addEventListener("change", function () {
+    setRail(narrowRail.matches ? false : savedRailOpen());
+  });
   $("#railToggle").addEventListener("click", function () { setRail(!railOpen()); });
 
   function renderBins() {
@@ -1470,7 +1479,7 @@
   // ---------- boot ----------
   setCoatTab((function () { try { return localStorage.getItem("pocketgo.coat.tab"); } catch (e) { return null; } })());
   setFace((function () { try { return localStorage.getItem("mide.face"); } catch (e) { return null; } })());
-  setRail((function () { try { return localStorage.getItem("mide.rail"); } catch (e) { return null; } })() !== "folded");
+  setRail(narrowRail.matches ? false : savedRailOpen());
   loadBins((function () { try { return localStorage.getItem("mide.bin"); } catch (e) { return null; } })());
   // ---------- Rosewood Keyboard Shortcuts ----------
   document.addEventListener("keydown", function (e) {

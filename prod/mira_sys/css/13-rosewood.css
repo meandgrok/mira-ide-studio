@@ -997,3 +997,52 @@ body {
 .rw-toast[data-kind="error"] {
   border-color: var(--dex-role-danger);
 }
+
+/* ---------- Narrow windows ---------- */
+@media (max-width: 720px) {
+  html, body { width: 100%; max-width: 100%; overflow: hidden; }
+  .librarian.is-readme.mide {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* An opened rail slides over the canvas without moving its toggle. */
+  .mide:not(.is-rail-shut) .mide-rail {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    max-width: calc(100% - 48px);
+    box-shadow: var(--dex-role-toast-shadow, 0 8px 24px rgba(0, 0, 0, 0.35));
+  }
+  .mide:not(.is-rail-shut) > .rw-canvas { margin-left: 48px; }
+  .rw-canvas { max-width: 100%; overflow: hidden; box-sizing: border-box; }
+  .rw-canvas-head {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 48px;
+    flex: 0 0 auto;
+    gap: 2px 6px;
+    padding: 6px 8px;
+  }
+  .rw-face-tabs { flex: 0 0 auto; order: 0; }
+  .rw-face-tabs .readme-tab { padding: 0 8px; }
+  .rw-head-actions {
+    order: 1;
+    margin-left: auto;
+    gap: 2px;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+  .rw-head-actions .rw-act-sep { display: none; }
+  .rw-crumb { order: 2; flex: 1 0 100%; line-height: 20px; }
+  #readmePage { padding: 8px !important; gap: 8px !important; min-width: 0; }
+  .mide-face { min-width: 0; width: 100%; gap: 8px; }
+  .readme-pane { width: 100%; min-width: 0; box-sizing: border-box; }
+  .readme-pane.is-yaml { flex-basis: 120px; }
+  .readme-pane .CodeMirror { width: 100%; min-width: 0; }
+  .rw-status-bar { min-width: 0; padding-left: 8px !important; padding-right: 8px !important; }
+  .rw-status-bar > span { min-width: 0; overflow-wrap: anywhere; }
+  .rw-menu { max-width: calc(100vw - 12px); box-sizing: border-box; }
+}
