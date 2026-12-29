@@ -864,6 +864,8 @@ class Handler(BaseHTTPRequestHandler):
             f = HERE / "app.js"
         elif path == "/rosewood.js":
             f = HERE / "rosewood.js"
+        elif path == "/editor-spell.js":  # use miraIDE's CodeMirror-aware menu even when the desk relays /skins/
+            f = skins_start() / "spell" / "spell.js"
         elif path.split("/")[1:2] and path.split("/")[1] in STATIC_DIRS:
             f = inside(HERE, path.lstrip("/"))
         elif path == "/preview":  # stamped with its build, so a frame can tell a stale window (pv_build)

@@ -17,7 +17,7 @@
   if (window.__spell) return;
   var me = document.currentScript;
   var BASE;
-  try { BASE = new URL(".", me && me.src ? me.src : location.href).href; } catch (e) { return; }
+  try { BASE = me && me.getAttribute("data-spell-base") ? new URL(me.getAttribute("data-spell-base"), location.href).href : new URL(".", me && me.src ? me.src : location.href).href; } catch (e) { return; }
   var LANG = "en-US";
   var MAX = 6;
   var TEXT_TYPES = /^(text|search|url|email|tel|password)?$/;
