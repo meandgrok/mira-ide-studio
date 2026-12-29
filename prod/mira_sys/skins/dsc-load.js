@@ -95,11 +95,38 @@
   var DEF = "cc.dex";
   // skinfollow: where the one current skin is read from (see header)
   var SEATED_LAN = /^\/rom\/[^/]+/.test(location.pathname);
-  var LAUNCHER = (me && me.getAttribute("data-launcher")) || "http://127.0.0.1:43170/skins/";
+  // The launcher is where this script came from when a rom loads it across origins
+  // (<script src="http://<launcher>/skins/dsc-load.js">), so it follows the launcher's real port.
+  // A rom that serves its own copy (same origin) keeps the launcher's usual address.
+  function launcherBase() {
+    try {
+      var u = new URL(me && me.src ? me.src : "", location.href);
+      if (me && me.src && u.origin !== location.origin) return u.origin + "/skins/";
+    } catch (e) {}
+    return "http://127.0.0.1:43170/skins/";
+  }
+  var LAUNCHER = (me && me.getAttribute("data-launcher")) || launcherBase();
   var launcherFailed = false;
+  // cc.spl: the shared text right-click menu (spelling, Add to dictionary, Cut/Copy/Paste) for every rom.
+  // skins/spell/spell.js, from this script's /skins/ first, then the launcher's (served by spell_serve.py).
+  (function loadSpell() {
+    if (window.__spell || document.querySelector("script[data-dsc-spell]")) return;
+    var tries = [BASE + "spell/spell.js"];
+    if (LAUNCHER + "spell/spell.js" !== tries[0]) tries.push(LAUNCHER + "spell/spell.js");
+    function at(i) {
+      if (i >= tries.length || window.__spell) return;
+      var s = document.createElement("script");
+      s.src = tries[i]; s.async = true; s.setAttribute("data-dsc-spell", "");
+      s.onload = function () { if (!window.__spell) { s.remove(); at(i + 1); } };
+      s.onerror = function () { s.remove(); at(i + 1); };
+      (document.head || document.documentElement).appendChild(s);
+    }
+    at(0);
+  })();
   var FRAMED = false;
   try { FRAMED = window.parent !== window; } catch (e) { FRAMED = true; }
   var sysSkin = null, sysRank = 0;
+  var seenRev = null; // livesheet: the launcher's sheet-save counter (/skins/current "rev")
   function takeSys(s, rank) {
     // a weaker source never overwrites a stronger one; same strength = newer wins
     if (!s || !s.code || rank < sysRank) return false;
@@ -125,6 +152,11 @@
           var desk = d.from ? d.from === "desk" : (SEATED_LAN || ROM === "cc.srf" || !!d.profile);
           if (d.profile) setTintProfile(d.profile);
           noteDeskTint(d.skin);
+          if (d.rev != null) { // a sheet editor saved a file: re-read the sheets in place
+            var moved = seenRev !== null && seenRev !== d.rev;
+            seenRev = d.rev;
+            if (moved) reloadSheets();
+          }
           return { skin: d.skin, rank: desk ? 2 : 1 };
         })
         .catch(function () {
@@ -149,14 +181,57 @@
       // every finished skin sheet re-reads the skin's tints (a re-paint can reuse a sheet still loading)
       el.addEventListener("load", function () { if (tintRecheck) tintRecheck(); });
     }
-    if (el.getAttribute("href") !== href) {
+    if ((el.getAttribute("data-dsc-href") || el.getAttribute("href")) !== href) {
       el.setAttribute("data-dsc-wait", "1");
       var done = function () { el.removeAttribute("data-dsc-wait"); };
       el.addEventListener("load", done, { once: true });
       el.addEventListener("error", done, { once: true });
       el.setAttribute("href", href);
+      el.setAttribute("data-dsc-href", href); // the sheet's own address; a reload twin adds ?r= to the real href
     }
     document.head.appendChild(el); // keep tokens then rom override last in <head>
+  }
+
+  // livesheet: re-read the painted sheets in place after a sheet file was saved. Each sheet gets a twin
+  // <link> (cache-buster) right after it; the old one is dropped only when the twin has loaded, so the
+  // window never shows unstyled. A twin that fails to load is dropped and the old sheet stays.
+  var SHEET_IDS = ["dsc-base", "dsc-shell", "dsc-makers", "dsc-tokens", "dsc-all", "dsc-rom"];
+  function reloadSheets() {
+    var stamp = String(new Date().getTime()), pending = 0, swapped = false;
+    function settled() {
+      pending -= 1;
+      if (pending > 0 || !swapped) return;
+      var de = document.documentElement, code = de.getAttribute("data-dsc-skin");
+      if (tintRecheck) tintRecheck();
+      if (code) changed({ code: code, name: de.getAttribute("data-theme") || code, scheme: de.getAttribute("data-scheme") }, false);
+    }
+    SHEET_IDS.forEach(function (id) {
+      var old = document.getElementById(id);
+      if (!old || !old.parentNode || old.hasAttribute("data-dsc-swap")) return;
+      var want = old.getAttribute("data-dsc-href") || old.getAttribute("href");
+      if (!want) return;
+      var twin = document.createElement("link");
+      twin.rel = "stylesheet";
+      old.setAttribute("data-dsc-swap", "1");
+      pending += 1;
+      function finish(ok) {
+        old.removeAttribute("data-dsc-swap");
+        var same = (old.getAttribute("data-dsc-href") || old.getAttribute("href")) === want;
+        if (ok && old.parentNode && same) {
+          old.parentNode.removeChild(old);
+          twin.id = id;
+          twin.setAttribute("data-dsc-href", want);
+          swapped = true;
+        } else if (twin.parentNode) {
+          twin.parentNode.removeChild(twin);
+        }
+        settled();
+      }
+      twin.addEventListener("load", function () { finish(true); }, { once: true });
+      twin.addEventListener("error", function () { finish(false); }, { once: true });
+      twin.setAttribute("href", want + (want.indexOf("?") < 0 ? "?" : "&") + "r=" + stamp);
+      old.parentNode.insertBefore(twin, old.nextSibling);
+    });
   }
 
   function drafts() {
@@ -488,7 +563,7 @@
         own: code ? ownTint(code) : "", desk: code ? (deskTint[code] || "") : "",
         profile: tintProfile };
     },
-    reload: load, rom: ROM, draft: draft, clearDrafts: clearDrafts, version: 10
+    reload: load, reloadSheets: reloadSheets, rom: ROM, draft: draft, clearDrafts: clearDrafts, version: 10
   };
   if (!PICK) { load(); watchDesk(load); return; }
 
@@ -538,6 +613,13 @@
   function isNativePick(p) { return !!(p && (p.code === NATIVE || p.code === "own")); }
   function isSystemPick(p) { return !!(p && p.code === "system"); }
   function resolve() {
+    // ARS-241: a per-ROM Dress-up override from Rosewood OS wins over the desk skin,
+    // including a later /skins/current answer that would otherwise repaint the OS skin.
+    if (window.__rwSkinOverride && window.__rwSkinOverride.code) {
+      document.documentElement.setAttribute("data-dsc-pick", window.__rwSkinOverride.code);
+      paint(window.__rwSkinOverride);
+      return;
+    }
     var p = readPick();
     var de = document.documentElement;
     if (isNativePick(p) || (!p && DEFAULT_PICK === NATIVE)) {
@@ -663,6 +745,8 @@
   }
 
   function note(text) {
+    if (typeof window.DSC_NOTE === "function") { window.DSC_NOTE(text); return; }
+    if (window.RosewoodToast && typeof window.RosewoodToast.show === "function") { window.RosewoodToast.show(text); return; }
     var el = document.getElementById("dsc-note");
     if (!el) {
       el = document.createElement("div");
@@ -681,6 +765,75 @@
     note.t = setTimeout(function () { el.hidden = true; }, 4200);
   }
 
+  // In-page "type a path" dialog (themed from the --dex-* tokens) for a rom with no window.DSC_ASK.
+  // Resolves the typed text, or "" on Cancel / Esc / a click outside. Never the browser's prompt().
+  function askPath(title, label) {
+    return new Promise(function (resolve) {
+      var opener = document.activeElement;
+      var back = document.createElement("div");
+      back.id = "dsc-ask";
+      back.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483004;display:flex;" +
+        "align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.5)";
+      var box = document.createElement("form");
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      box.setAttribute("aria-labelledby", "dsc-ask-title");
+      box.style.cssText = "width:min(440px,100%);padding:14px;border-radius:var(--dex-radius,8px);" +
+        "background:var(--dex-panel,#12151e);color:var(--dex-ink,#e4e8f0);" +
+        "border:1px solid var(--dex-menu-rule,rgba(120,140,200,.3));box-shadow:var(--dex-pop-shadow,0 8px 24px rgba(0,0,0,.35));" +
+        "font:13px/1.35 var(--dex-font,system-ui,sans-serif)";
+      var h = document.createElement("div");
+      h.id = "dsc-ask-title";
+      h.textContent = title;
+      h.style.cssText = "font-weight:600;margin-bottom:4px";
+      var lab = document.createElement("label");
+      lab.textContent = label;
+      lab.style.cssText = "display:block;opacity:.8;margin-bottom:8px";
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.autocomplete = "off";
+      inp.spellcheck = false;
+      inp.setAttribute("aria-label", label);
+      inp.style.cssText = "box-sizing:border-box;width:100%;padding:7px 8px;margin-bottom:12px;font:inherit;" +
+        "color:inherit;background:transparent;border:1px solid var(--dex-menu-rule,rgba(120,140,200,.45));border-radius:4px";
+      var row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:8px;justify-content:flex-end";
+      function btn(text, type) {
+        var b = document.createElement("button");
+        b.type = type;
+        b.textContent = text;
+        b.style.cssText = "min-height:32px;padding:4px 14px;font:inherit;color:inherit;cursor:pointer;" +
+          "background:transparent;border:1px solid var(--dex-menu-rule,rgba(120,140,200,.45));border-radius:4px";
+        return b;
+      }
+      var no = btn("Cancel", "button");
+      var yes = btn("Install", "submit");
+      row.appendChild(no); row.appendChild(yes);
+      box.appendChild(h); box.appendChild(lab); box.appendChild(inp); box.appendChild(row);
+      back.appendChild(box);
+      function done(v) {
+        document.removeEventListener("keydown", onKey, true);
+        if (back.parentNode) back.parentNode.removeChild(back);
+        try { if (opener && opener.focus) opener.focus(); } catch (e) {}
+        resolve(v);
+      }
+      function onKey(e) {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done(""); }
+        else if (e.key === "Tab") {
+          var els = [inp, no, yes], i = els.indexOf(document.activeElement);
+          e.preventDefault();
+          els[e.shiftKey ? (i <= 0 ? els.length - 1 : i - 1) : (i + 1) % els.length].focus();
+        }
+      }
+      box.addEventListener("submit", function (e) { e.preventDefault(); done(inp.value); });
+      no.addEventListener("click", function () { done(""); });
+      back.addEventListener("pointerdown", function (e) { if (e.target === back) done(""); });
+      document.addEventListener("keydown", onKey, true);
+      (document.body || document.documentElement).appendChild(back);
+      inp.focus();
+    });
+  }
+
   // Install: Deck Host's native .dsc picker when there is one, else ask for the path.
   function install(path) {
     var host = window.pywebview && window.pywebview.api;
@@ -695,7 +848,7 @@
         return Promise.resolve(window.DSC_ASK("Install a theme", "The full path to a .dsc file"))
           .then(function (v) { return String(v || "").trim(); });
       }
-      return String(window.prompt("Install a theme: the full path to a .dsc file", "") || "").trim();
+      return askPath("Install a theme", "The full path to a .dsc file");
     }).then(function (p) {
       p = String(p || "").replace(/^"(.*)"$/, "$1");
       if (!p) return null;
@@ -745,15 +898,16 @@
     st.id = "dsc-pick-css";
     st.textContent =
       "#dsc-pick-menu{position:fixed;z-index:2147483002;min-width:180px;padding:4px 0;" +
-      "background:var(--dex-panel,#12151e);color:var(--dex-ink,#e4e8f0);" +
-      "border:1px solid var(--dex-menu-rule,var(--dex-cap-rule,rgba(120,140,200,.3)));" +
-      "border-radius:var(--dex-radius,6px);box-shadow:var(--dex-menu-shadow,0 12px 32px rgba(0,0,0,.55));" +
-      "font:13px/1.3 var(--dex-font,system-ui,sans-serif)}" +
+      "background:var(--dex-role-menu,var(--dex-menu-bg,var(--dex-panel,#12151e)));background-image:var(--dex-role-menu-image,none);" +
+      "color:var(--dex-role-menu-ink,var(--dex-ink,#e4e8f0));" +
+      "border:1px solid var(--dex-role-menu-edge,var(--dex-menu-rule,var(--dex-cap-rule,rgba(120,140,200,.3))));" +
+      "border-radius:var(--dex-role-menu-radius,var(--dex-radius,6px));box-shadow:var(--dex-role-menu-shadow,var(--dex-menu-shadow,0 12px 32px rgba(0,0,0,.55)));" +
+      "font:var(--dex-role-menu-size,13px)/1.3 var(--dex-role-menu-font,var(--dex-font,system-ui,sans-serif))}" +
       "#dsc-pick-menu[hidden]{display:none}" +
-      "#dsc-pick-menu button{display:block;width:100%;min-height:44px;padding:10px 16px;border:0;background:transparent;" +
+      "#dsc-pick-menu button{display:block;width:100%;min-height:44px;padding:10px 16px;border:0;border-radius:0;box-shadow:none;background:transparent;" +
       "color:inherit;text-align:left;font:inherit;cursor:pointer}" +
-      "#dsc-pick-menu button:hover,#dsc-pick-menu button:focus{background:var(--dex-hover,rgba(90,138,176,.15));outline:none}" +
-      "#dsc-pick-menu .dsc-pick-sep{height:1px;margin:4px 8px;background:var(--dex-menu-rule,var(--dex-cap-rule,rgba(120,140,200,.3)))}" +
+      "#dsc-pick-menu button:hover,#dsc-pick-menu button:focus{background:var(--dex-role-menu-hover,var(--dex-hover,rgba(90,138,176,.15)));color:var(--dex-role-menu-hover-ink,inherit);outline:none}" +
+      "#dsc-pick-menu .dsc-pick-sep{height:1px;margin:4px 8px;background:var(--dex-role-menu-sep,var(--dex-menu-rule,var(--dex-cap-rule,rgba(120,140,200,.3))))}" +
       "@media (max-width:640px){" +
       "#dsc-pick-menu{max-width:calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));" +
       "max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));" +

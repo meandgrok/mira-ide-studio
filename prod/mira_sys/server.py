@@ -62,7 +62,7 @@ HOST = "127.0.0.1"
 PORT = int(os.environ.get("MIDE_PORT", "43187"))
 LAN_LOCAL = HERE.parent / "lan.local"  # lan: opt-in switch, git-ignored (*.local)
 MAX_TEXT = 4_000_000
-STATIC_DIRS = ("css", "fonts", "vendor")
+STATIC_DIRS = ("assets", "css", "fonts", "vendor")
 
 # Bundled Deck skins (DEX_DARK, DEX_LIGHT, POCKET WWW) live in mira_sys/skins.
 # dsc_serve.py is imported from that folder, or from Maker_CC/ROM_DECK/skins in a source checkout.
@@ -86,7 +86,17 @@ def _load_dsc_serve():
     return None
 
 _SKINS_TRY = None  # loaded on first /skins/ request
-BINS_YAML = HERE / "bins.yaml"
+def _default_bins_yaml() -> Path:
+    env_file = os.environ.get("MIDE_BINS_FILE", "").strip()
+    if env_file:
+        return Path(env_file)
+    app_data = os.environ.get("ROSEWOOD_APP_DATA_DIR", "").strip()
+    if app_data:
+        return Path(app_data) / SKU / "bins.yaml"
+    return HERE / "bins.yaml"
+
+
+BINS_YAML = _default_bins_yaml()
 PICK_LOCK = threading.Lock()
 BINS_LOCK = threading.Lock()
 FS_LOCK = threading.Lock()
@@ -301,6 +311,7 @@ def sha(b: bytes) -> str:
 
 
 def atomic_write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix="." + path.name + ".", suffix=".midetmp", dir=str(path.parent))
     try:
         with os.fdopen(fd, "wb") as fh:
@@ -366,6 +377,46 @@ def list_dir(root: Path, rel: str) -> list[dict]:
 
 
 # ---------- rail right-click: new / rename / delete (to .trash) ----------
+
+def search_bin(root: Path, query: str, limit: int = 60) -> list[dict]:
+    """Recursive filename/path search inside a bin, skipping hidden dirs, .trash, and .dxe."""
+    q = (query or "").strip().lower()
+    if not q:
+        return []
+    base = root.resolve()
+    out: list[dict] = []
+    stack: list[Path] = [base]
+    while stack and len(out) < limit:
+        cur = stack.pop()
+        try:
+            entries = sorted(cur.iterdir(), key=lambda x: x.name.lower())
+        except OSError:
+            continue
+        dirs: list[Path] = []
+        for c in entries:
+            if c.name.startswith(".") or c.name == "__pycache__":
+                continue
+            ext = c.suffix.lower()
+            if ext == ".dxe":
+                continue
+            rel = c.relative_to(base).as_posix()
+            if c.is_dir() and ext == ".rosedoc":
+                if q in c.name.lower() or q in rel.lower():
+                    out.append({"name": c.name, "rel": rel, "kind": "rosedoc"})
+            elif c.is_dir():
+                if q in c.name.lower() or q in rel.lower():
+                    out.append({"name": c.name, "rel": rel, "kind": "dir"})
+                dirs.append(c)
+            elif c.is_file():
+                kind = {".md": "md", ".sky": "sky", ".txt": "txt", ".viz": "viz", ".css": "css"}.get(ext, "other")
+                if q in c.name.lower() or q in rel.lower():
+                    out.append({"name": c.name, "rel": rel, "kind": kind})
+            if len(out) >= limit:
+                break
+        for d in reversed(dirs):
+            stack.append(d)
+    return out
+
 
 def plain_name(name: str) -> str:
     n = (name or "").strip()
@@ -747,6 +798,8 @@ class Handler(BaseHTTPRequestHandler):
             f = HERE / "index.html"
         elif path == "/app.js":
             f = HERE / "app.js"
+        elif path == "/rosewood.js":
+            f = HERE / "rosewood.js"
         elif path.split("/")[1:2] and path.split("/")[1] in STATIC_DIRS:
             f = inside(HERE, path.lstrip("/"))
         elif path == "/preview":  # stamped with its build, so a frame can tell a stale window (pv_build)
@@ -845,12 +898,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"bins": bins()})
             if u.path == "/api/ls":
                 return self._json(200, {"items": list_dir(bin_root(q["bin"]), q.get("rel", ""))})
+            if u.path == "/api/search":
+                return self._json(200, {"items": search_bin(bin_root(q["bin"]), q.get("q", ""))})
             if u.path == "/api/page":
                 root = bin_root(q["bin"])
                 f = page_file(inside(root, q["rel"]))
                 text, h = read_text(f)
                 headers, md = split_page(text)
-                return self._json(200, {"rel": q["rel"], "file": str(f), "sha": h, "headers": headers, "markdown": md})
+                cab = str(f.parent) if f.parent.suffix.lower() == ".rosedoc" else (str(f) if f.suffix.lower() == ".md" else "")
+                return self._json(200, {"rel": q["rel"], "file": str(f), "cabinet_path": cab, "sha": h, "headers": headers, "markdown": md})
             if u.path == "/api/sheets":
                 d = styles_dir()
                 return self._json(200, {"dir": str(d), "sheets": sorted(p.name for p in d.glob("*.css"))})

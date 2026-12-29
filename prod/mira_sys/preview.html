@@ -2,7 +2,7 @@
 <html lang="en" data-mode="dark">
 <head>
 <meta charset="utf-8">
-<title>MIRA preview</title>
+<title>miraIDE · Preview</title>
 <link rel="stylesheet" href="/css/00-dex.css">
 <link rel="stylesheet" href="/css/01-fonts.css">
 <link rel="stylesheet" href="/css/02-themes.css">
@@ -14,14 +14,14 @@
 <body class="mide-pv-shell">
 <header class="dex-shell" data-deck-chrome data-deck-drag data-deck-drag-root data-deck-controls="min,max,close">
   <span class="dex-shell-spine" aria-hidden="true"></span>
-  <span class="chip dex-shell-chip" data-deck-menu title="Menu">PREVIEW</span>
+  <span class="chip dex-shell-chip" data-deck-menu data-tip="Preview menu" aria-label="Preview menu">PREVIEW</span>
   <span class="title dex-shell-mark" id="pvTitle" data-shell-stamp="PREVIEW">MIRA preview</span>
   <span class="spacer"></span>
   <span class="mide-pv-note" id="pvNote"></span>
   <span class="dex-shell-tape" aria-hidden="true"></span>
   <div data-deck-window-controls></div>
 </header>
-<iframe class="mide-pv-frame" id="pvFrame" src="/preview/page" title="page preview"></iframe>
+<iframe class="mide-pv-frame" id="pvFrame" src="/preview/page" aria-label="Page preview"></iframe>
 <script>
 /* MIRA preview window. Read only: it shows the last paint the editor posted to the server
    (/preview/page) and asks every half second whether there is a newer one. Same sheets: swap

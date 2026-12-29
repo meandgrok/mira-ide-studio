@@ -18,6 +18,7 @@ import inspect
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -47,11 +48,12 @@ def find_builtin_skins(start: Path | None = None) -> Path:
         return Path(os.path.expandvars(os.path.expanduser(env)))
     start = start or Path(__file__).resolve().parent
     for p in [start, *start.resolve().parents]:
-        cand = p / "Maker_CC" / "ROM_DECK" / "skins"
-        if (cand / "dsc-load.js").is_file():
-            return cand
         if p.name == "skins" and (p / "dsc-load.js").is_file():
             return p
+        for rel in ((".mypi", "skins"), ("skins",), ("_hostdata", "skins"), ("Maker_CC", "ROM_DECK", "skins"), ("vendor", "skins")):
+            cand = p.joinpath(*rel)
+            if (cand / "dsc-load.js").is_file():
+                return cand
     return Path()
 
 
@@ -101,6 +103,7 @@ def skin_list(start: Path | None = None) -> list[dict[str, Any]]:
             out.append({
                 "code": man["code"],
                 "name": man["name"],
+                "label": str(man.get("label") or man["name"]),
                 "scheme": str(man.get("scheme") or "dark"),
                 "preview": [str(c) for c in (man.get("preview") or [])][:8],
                 "builtin": is_builtin,
@@ -194,8 +197,23 @@ def _send_bytes(handler: Any, code: int, ctype: str, data: bytes) -> None:
     handler.wfile.write(data)
 
 
+def _spell_mod() -> Any:
+    try:
+        here = str(Path(__file__).resolve().parent)
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import spell_serve  # noqa: E402
+        return spell_serve
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def try_serve(handler: Any, path: str, start: Path | None = None) -> bool:
     """Handle a GET /skins/... path. Returns True if the request was claimed."""
+    if path.startswith("/skins/spell/"):  # cc.spl: the shared text menu's spelling (spell_serve.py, same folder)
+        spell = _spell_mod()
+        if spell is not None:
+            return spell.try_serve(handler, path)
     if path == "/skins/list":
         _send_json(handler, 200, {
             "ok": True,

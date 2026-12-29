@@ -2,7 +2,15 @@
 <html lang="en" data-theme="DEX_DARK" data-mira-theme="blue" data-mode="dark">
 <head>
 <meta charset="utf-8">
-<title>MIRA - mira.ide</title>
+<script>
+try {
+  if (window.self !== window.top) document.documentElement.setAttribute("data-rw-framed", "true");
+} catch (e) {
+  document.documentElement.setAttribute("data-rw-framed", "true");
+}
+</script>
+<title>miraIDE</title>
+<link rel="icon" href="/assets/icons/dark/miraIDE_48.png" type="image/png">
 <link rel="stylesheet" href="/vendor/codemirror/codemirror.min.css">
 <link rel="stylesheet" href="/vendor/codemirror/theme/material-darker.min.css">
 <link rel="stylesheet" href="/vendor/codemirror/addon/hint/show-hint.min.css">
@@ -19,190 +27,278 @@
 <link rel="stylesheet" href="/css/10-filemenu-preview.css">
 <link rel="stylesheet" href="/css/11-push.css">
 <link rel="stylesheet" href="/css/12-roles.css">
+<link rel="stylesheet" href="/css/13-rosewood.css">
 <link rel="stylesheet" href="/mypi/libs/colorpick/colorpick.css">
-<script>
-try {
-  var _k = "dsc-pick:mira.ide";
-  if (!localStorage.getItem(_k)) {
-    localStorage.setItem(_k, JSON.stringify({code:"elle.www",name:"POCKET_WWW",scheme:"light",roms:["_all","mira.ide"],v:9}));
-  }
-} catch (e) {}
-</script>
 <script src="/skins/dsc-load.js" data-rom="mira.ide" data-pick></script>
 </head>
 <body>
-<header class="dex-shell" data-deck-chrome data-deck-drag data-deck-drag-root data-deck-controls="min,max,close">
-  <span class="dex-shell-spine" aria-hidden="true"></span>
-  <span class="chip dex-shell-chip" data-deck-menu title="Menu">MIRA</span>
-  <span class="title dex-shell-mark" data-shell-stamp="EDITOR">MIRA IDE</span>
-  <span class="spacer"></span>
-  <span class="dex-shell-tape" aria-hidden="true"></span>
-  <div data-deck-window-controls></div>
+<header class="rw-win-bar" data-rw-standalone-header data-deck-chrome data-deck-drag data-deck-drag-root data-deck-controls="min,max,close">
+  <button type="button" class="rw-cart-btn" id="cartBtn" data-deck-menu data-tip="miraIDE menu" aria-label="miraIDE menu">
+    <img class="cart-dark" src="/assets/icons/dark/miraIDE_64.png" alt="">
+    <img class="cart-light" src="/assets/icons/light/miraIDE_64.png" alt="">
+  </button>
+  <span class="rw-win-title" id="winTitle" data-shell-stamp="STUDIO">miraIDE</span>
+  <span class="rw-win-drag" data-deck-drag></span>
+  <div class="rw-win-ctrls" data-deck-window-controls></div>
 </header>
-<div class="librarian is-readme mide">
-  <aside class="mide-rail" id="rail">
-    <div class="col">
-      <h4><span>HOST BINS</span><button id="binAdd" title="add a bin: a folder on this computer that holds your site">+ bin</button><button id="railFold" title="hide the bin list (the &rsaquo; bins button at the top brings it back)">&lsaquo; hide</button></h4>
+
+<div class="librarian is-readme mide" id="stage">
+  <aside class="mide-rail" id="rail" aria-label="Host bins and files">
+    <div class="rw-rail-top">
+      <button type="button" class="rw-action-btn rw-rail-toggle" id="railToggle" aria-controls="rail" aria-expanded="true" data-tip="Hide bins" data-key="Ctrl+B" aria-label="Hide bins">
+        <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+      </button>
+      <label class="rw-rail-search">
+        <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.75" cy="10.75" r="6.25"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+        <input id="railSearch" type="text" placeholder="Search files…" aria-label="Search files" spellcheck="true" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="rw-rail-body">
+      <div class="rw-rail-sec-head">
+        <span class="rw-rail-sec-label">Host Bins</span>
+        <button type="button" class="rw-form-toggle" id="binAdd" aria-controls="binForm" aria-expanded="false" data-tip="Add a folder on this computer as a bin">
+          <span class="rw-toggle-glyph" aria-hidden="true">+</span><span>Bin</span>
+        </button>
+      </div>
+
+      <form class="rw-inline-form" id="binForm" hidden autocomplete="off">
+        <label class="mide-field">Folder path<input id="binPath" spellcheck="false" placeholder="/path/to/project"></label>
+        <label class="mide-field">Label (optional)<input id="binName" spellcheck="true" placeholder="Folder name"></label>
+        <div class="mide-bin-err" id="binErr"></div>
+        <div class="rw-inline-actions">
+          <button type="button" class="rw-btn-quiet" id="binBrowse" data-tip="Pick a folder on this computer">Browse…</button>
+          <button type="button" class="rw-btn-quiet" id="binCancel">Cancel</button>
+          <button type="submit" class="rw-btn-primary" id="binOk">Add</button>
+        </div>
+      </form>
+
       <div class="mide-bins" id="bins"></div>
       <div class="mide-rail-where" id="railWhere"></div>
       <div class="mide-tree" id="tree"></div>
     </div>
   </aside>
-  <header class="librarian-head bios-id">
-    <button class="mide-rail-open" id="railOpen" title="show the bin list">&rsaquo; bins</button>
-    <strong>MIRA</strong>
-    <span class="librarian-path" id="path">nothing open</span>
-    <label class="mira-theme-lab" for="miraTheme">theme</label>
-    <select id="miraTheme" class="mira-theme" title="theme"></select>
-    <span class="mira-help-wrap">
-      <button type="button" class="mira-help" id="miraHelp" title="Learn and help (opens in your browser)" aria-haspopup="menu" aria-expanded="false">help</button>
-      <div id="miraHelpMenu" class="mira-help-menu" hidden role="menu">
-        <button type="button" role="menuitem" data-help="https://be.imported.to/learn">Learn</button>
-        <button type="button" role="menuitem" data-help="https://be.imported.to/help">Help</button>
-      </div>
-    </span>
-  </header>
 
-  <nav class="bios-doors">
-    <button class="readme-tab" data-face="page">page</button>
-    <button class="readme-tab" data-face="css">css</button>
-  </nav>
+  <div class="rw-canvas">
+    <div class="rw-canvas-head">
+      <nav class="rw-face-tabs" aria-label="Editor face">
+        <button type="button" class="readme-tab is-on" data-face="page" data-tip="Page headers and Markdown / Sky" data-key="Ctrl+1">Page</button>
+        <button type="button" class="readme-tab" data-face="css" data-tip="Shared styles and :root palette" data-key="Ctrl+2">CSS</button>
+      </nav>
 
-  <main id="readmePage">
-    <section class="mide-face" data-face-body="page">
-      <div class="readme-pane is-yaml">
-        <div class="readme-pane-bar">headers - yaml</div>
-        <textarea class="readme-headers" id="hdr" spellcheck="false"></textarea>
-      </div>
-      <div class="readme-pane is-md">
-        <div class="readme-pane-bar">page - markdown</div>
-        <textarea class="librarian-letter" id="md" spellcheck="false"></textarea>
-      </div>
-    </section>
+      <span class="rw-crumb" id="path">No file open</span>
 
-    <section class="mide-face" data-face-body="css">
-      <div id="readmeCoatBar" role="tablist">
-        <button class="readme-coat-tab" role="tab" data-coat-tab="css">css</button>
-        <button class="readme-coat-tab" role="tab" data-coat-tab="vars">vars</button>
+      <div class="rw-head-actions">
+        <button type="button" class="rw-action-btn" id="openBtn" data-tip="Open shared stylesheet" data-key="Ctrl+O" aria-label="Open shared stylesheet">
+          <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h10"/></svg>
+        </button>
+        <button type="button" class="rw-action-btn" id="pvBtn" aria-pressed="false" data-tip="Live preview (includes unsaved edits)" data-key="Ctrl+Shift+P" aria-label="Live preview">
+          <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+        </button>
+        <button type="button" class="rw-action-btn" id="pushBtn" hidden data-tip="Push linked bin to be.imported" aria-label="Push linked bin to be.imported">
+          <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M4.5 19h15"/></svg>
+        </button>
+        <span class="rw-act-sep" aria-hidden="true"></span>
+        <button type="button" class="rw-btn-primary" id="keepBtn" hidden data-tip="Save changes to disk" data-key="Ctrl+S">
+          <svg class="rw-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/rosewood-action-icons-sprite.svg#rw-ic-save"/></svg>
+          <span>KEEP</span>
+        </button>
+        <button type="button" class="rw-action-btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false" data-tip="More actions" aria-label="More actions">
+          <svg class="rw-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/rosewood-action-icons-sprite.svg#rw-ic-more"/></svg>
+        </button>
       </div>
-      <div class="readme-coat-split" id="readmeCoatSplit">
-        <div class="readme-pane is-css readme-coat-editor">
-          <div class="readme-pane-bar" id="sheetBar">sheet</div>
-          <textarea class="librarian-leaf" id="css" spellcheck="false"></textarea>
+    </div>
+
+    <main id="readmePage">
+      <section class="mide-face" data-face-body="page">
+        <div class="readme-pane is-yaml">
+          <div class="readme-pane-bar"><span>Headers · YAML</span></div>
+          <textarea class="readme-headers" id="hdr" spellcheck="false"></textarea>
         </div>
-        <div class="readme-coat-palette" id="palette"></div>
-      </div>
-    </section>
-  </main>
+        <div class="readme-pane is-md">
+          <div class="readme-pane-bar"><span id="mdPaneLabel">Page · Markdown</span></div>
+          <textarea class="librarian-letter" id="md" spellcheck="true"></textarea>
+        </div>
+      </section>
 
-  <footer class="bios-actions">
-    <span class="bios-act-group"><button class="librarian-store" id="openBtn">open</button></span>
-    <span class="bios-act-group mide-push-group" id="pushGroup" hidden><button class="librarian-store" id="pushBtn" title="push this bin to be.imported">push</button></span>
-    <span class="bios-act-group bios-act-primary"><button class="librarian-store readme-letter-edit-btn" id="keepBtn" title="KEEP saves this page to its file (Ctrl+S). Nothing is written until you press KEEP.">KEEP</button></span>
-    <span class="librarian-status" id="status"></span>
-    <span class="bios-act-group mide-pv-group"><button class="librarian-store" id="pvBtn" title="preview: this page as DEVOPS paints it (unsaved text too)">preview</button></span>
-  </footer>
+      <section class="mide-face" data-face-body="css" hidden>
+        <div id="readmeCoatBar" role="tablist" aria-label="Stylesheet view">
+          <button type="button" class="readme-coat-tab is-on" role="tab" aria-selected="true" data-coat-tab="css">CSS</button>
+          <button type="button" class="readme-coat-tab" role="tab" aria-selected="false" data-coat-tab="vars">Vars</button>
+        </div>
+        <div class="readme-coat-split" id="readmeCoatSplit" data-coat-tab="css">
+          <div class="readme-pane is-css readme-coat-editor">
+            <div class="readme-pane-bar" id="sheetBar">Sheet</div>
+            <textarea class="librarian-leaf" id="css" spellcheck="false"></textarea>
+          </div>
+          <div class="readme-coat-palette" id="palette"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rw-status-bar">
+      <span class="librarian-status" id="status">Ready</span>
+      <span id="modeBadge"></span>
+    </footer>
+  </div>
 </div>
 
+<!-- Overflow ⋯ Menu -->
+<div class="rw-menu" id="moreMenu" role="menu" hidden>
+  <button type="button" role="menuitem" id="menuCopyPath" hidden>
+    <svg class="rw-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/rosewood-action-icons-sprite.svg#rw-ic-copy-path"/></svg>
+    <span>Copy file path</span>
+  </button>
+  <button type="button" role="menuitem" id="menuShortcuts">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M8 14h8"/></svg>
+    <span>Keyboard shortcuts</span>
+    <span class="rw-menu-key">?</span>
+  </button>
+  <div class="rw-menu-sep" role="separator"></div>
+  <div class="rw-menu-row-select">
+    <span>Skin</span>
+    <select id="miraTheme" aria-label="Skin or MIRA tint"></select>
+  </div>
+  <div class="rw-menu-sep" role="separator"></div>
+  <button type="button" role="menuitem" data-help="https://be.imported.to/learn">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.1-2.5 3.6"/><path d="M12 17.2h.01"/></svg>
+    <span>Learn Sky &amp; Markdown</span>
+  </button>
+  <button type="button" role="menuitem" data-help="https://be.imported.to/help">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.1-2.5 3.6"/><path d="M12 17.2h.01"/></svg>
+    <span>Help</span>
+  </button>
+</div>
+
+<!-- Right-click File Menu (compact 27px rows, 12px type, 1px rim, no filename header) -->
+<div class="mide-ctx" id="fileMenu" role="menu" hidden>
+  <button type="button" role="menuitem" data-fs-act="new">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3.5h7.5L18.5 8v12.5a1.5 1.5 0 0 1-1.5 1.5h-10a1.5 1.5 0 0 1-1.5-1.5V5a1.5 1.5 0 0 1 1.5-1.5Z"/><path d="M13.5 3.5V8.5h5"/></svg>
+    <span>New file…</span>
+  </button>
+  <button type="button" role="menuitem" data-fs-act="mkdir">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 17.5V7a2 2 0 0 1 2-2h3.8l2 2.2h6.2a2 2 0 0 1 2 2v8.3a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2Z"/></svg>
+    <span>New folder…</span>
+  </button>
+  <button type="button" role="menuitem" data-fs-act="shell" data-tip="The shell every page in this folder wears">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8.5 14.5h7"/></svg>
+    <span>New _shell.sky</span>
+  </button>
+  <button type="button" role="menuitem" data-fs-act="style" data-tip="Plain CSS loaded on every page in this folder and below">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h10"/></svg>
+    <span>New style.viz</span>
+  </button>
+  <div class="rw-menu-sep" id="fileMenuItemSep" role="separator"></div>
+  <button type="button" role="menuitem" data-fs-act="rename">
+    <svg class="rw-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/rosewood-action-icons-sprite.svg#rw-ic-rename"/></svg>
+    <span>Rename…</span>
+    <span class="rw-menu-key">F2</span>
+  </button>
+  <button type="button" role="menuitem" data-fs-act="copypath">
+    <svg class="rw-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/rosewood-action-icons-sprite.svg#rw-ic-copy-path"/></svg>
+    <span>Copy path</span>
+  </button>
+  <div class="rw-menu-sep" id="fileMenuTrashSep" role="separator"></div>
+  <button type="button" role="menuitem" class="is-danger" data-fs-act="trash">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V4.8a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7"/><path d="M6.5 6.5 7.4 19a1.8 1.8 0 0 0 1.8 1.6h5.6a1.8 1.8 0 0 0 1.8-1.6l.9-12.5"/></svg>
+    <span>Move to .trash</span>
+  </button>
+</div>
+
+<!-- Right-click Bin Menu (compact, no filename header) -->
+<div class="mide-ctx" id="binMenu" role="menu" hidden>
+  <button type="button" role="menuitem" data-bin-act="link">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+    <span>Link to be.imported…</span>
+  </button>
+  <button type="button" role="menuitem" data-bin-act="push">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M4.5 19h15"/></svg>
+    <span>Push to be.imported…</span>
+  </button>
+  <button type="button" role="menuitem" class="is-danger" data-bin-act="unlink">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18.8 12.2 1.1-1.1a4 4 0 0 0-5.7-5.7l-1.1 1.1"/><path d="m5.2 11.8-1.1 1.1a4 4 0 0 0 5.7 5.7l1.1-1.1"/><path d="m4 4 16 16"/></svg>
+    <span>Unlink from be.imported</span>
+  </button>
+  <div class="rw-menu-sep" role="separator"></div>
+  <button type="button" role="menuitem" class="is-danger" data-bin-act="remove">
+    <svg class="rw-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    <span>Remove from bin list</span>
+  </button>
+</div>
+
+<!-- Shared Stylesheet Picker Modal -->
 <div class="mide-modal" id="picker" hidden>
-  <div class="librarian-modal-card">
-    <strong id="pickTitle">open a sheet</strong>
+  <div class="librarian-modal-card" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <strong id="pickTitle">Open a stylesheet</strong>
     <div class="librarian-path mide-pick-where" id="pickWhere"></div>
     <div class="mide-pick-list" id="pickList"></div>
     <div class="librarian-modal-actions">
-      <button id="pickNew">+ new sheet</button>
-      <button data-modal-cancel id="pickCancel">close</button>
+      <button type="button" class="rw-form-toggle" id="pickNew"><span aria-hidden="true">+</span><span>New sheet</span></button>
+      <button type="button" class="rw-btn-quiet" data-modal-cancel id="pickCancel">Close</button>
     </div>
   </div>
 </div>
 
-<div class="mide-modal" id="binDlg" hidden>
-  <div class="librarian-modal-card">
-    <strong>add a host bin</strong>
-    <label class="mide-field">folder<input id="binPath" spellcheck="false" placeholder="C:\path\to\folder"></label>
-    <label class="mide-field">name<input id="binName" spellcheck="false" placeholder="folder name"></label>
-    <div class="mide-bin-err" id="binErr"></div>
-    <div class="librarian-modal-actions">
-      <button id="binBrowse">browse...</button>
-      <button id="binCancel" data-modal-cancel>cancel</button>
-      <button id="binOk">add</button>
-    </div>
-  </div>
-</div>
-
-<div class="mide-ctx" id="fileMenu" role="menu" hidden>
-  <div class="mide-ctx-where" id="fileMenuWhere"></div>
-  <button role="menuitem" data-fs-act="new">new file</button>
-  <button role="menuitem" data-fs-act="mkdir">new folder</button>
-  <button role="menuitem" data-fs-act="shell" title="the shell every page in this folder wears (put &lt;insert: paper&gt; where the page goes)">new _shell.sky</button>
-  <button role="menuitem" data-fs-act="style" title="this folder's look: plain CSS, loads on every page here and below">new style.viz</button>
-  <button role="menuitem" data-fs-act="rename">rename</button>
-  <button role="menuitem" data-fs-act="trash">delete</button>
-</div>
-
-<div class="mide-ctx" id="binMenu" role="menu" hidden>
-  <div class="mide-ctx-where" id="binMenuWhere"></div>
-  <button role="menuitem" data-bin-act="link">link to be.imported...</button>
-  <button role="menuitem" data-bin-act="push">push to be.imported...</button>
-  <button role="menuitem" data-bin-act="unlink">unlink from be.imported</button>
-</div>
-
+<!-- Link to be.imported Modal -->
 <div class="mide-modal" id="linkDlg" hidden>
-  <div class="librarian-modal-card">
-    <strong>link to be.imported</strong>
+  <div class="librarian-modal-card" role="dialog" aria-modal="true" aria-labelledby="linkDlgTitle">
+    <strong id="linkDlgTitle">Link to be.imported</strong>
     <div class="librarian-path mide-pick-where" id="linkWhere"></div>
-    <label class="mide-field">site<input id="linkSite" spellcheck="false" placeholder="https://be.imported.to"></label>
-    <label class="mide-field">push key<input id="linkKey" type="password" spellcheck="false" autocomplete="off" placeholder="bip_..."></label>
-    <div class="mide-push-help">Make a push key on your be.imported <b>account</b> page (push keys), then paste it here once.
-      mira keeps it sealed on this computer, outside the bin, and never shows it again.</div>
+    <label class="mide-field">Site<input id="linkSite" spellcheck="false" placeholder="https://be.imported.to"></label>
+    <label class="mide-field">Push key<input id="linkKey" type="password" spellcheck="false" autocomplete="off" placeholder="bip_..."></label>
+    <div class="mide-push-help">Make a push key on your be.imported <b>account</b> page, then paste it here once.
+      miraIDE keeps it sealed on this computer, outside the bin, and never shows it again.</div>
     <div class="mide-bin-err" id="linkErr"></div>
     <div class="librarian-modal-actions">
-      <button data-modal-cancel id="linkCancel">cancel</button>
-      <button data-modal-ok id="linkOk">link</button>
+      <button type="button" class="rw-btn-quiet" data-modal-cancel id="linkCancel">Cancel</button>
+      <button type="button" class="rw-btn-primary" data-modal-ok id="linkOk">Link</button>
     </div>
   </div>
 </div>
 
+<!-- Push to be.imported Modal -->
 <div class="mide-modal mide-push-modal" id="pushDlg" hidden>
-  <div class="librarian-modal-card">
-    <strong id="pushTitle">push to be.imported</strong>
+  <div class="librarian-modal-card" role="dialog" aria-modal="true" aria-labelledby="pushTitle">
+    <strong id="pushTitle">Push to be.imported</strong>
     <div class="librarian-path mide-pick-where" id="pushWhere"></div>
     <div class="mide-push-body" id="pushBody"></div>
     <div class="mide-push-opts" id="pushOpts">
-      <label><input type="checkbox" id="pushDeletes"> also delete on the site what I deleted here</label>
-      <label><input type="checkbox" id="pushDraft"> as drafts (don't publish)</label>
+      <label><input type="checkbox" id="pushDeletes"> Also delete on the site what I deleted here</label>
+      <label><input type="checkbox" id="pushDraft"> As drafts (don't publish)</label>
     </div>
     <div class="mide-bin-err" id="pushErr"></div>
     <div class="librarian-modal-actions">
-      <button data-modal-cancel id="pushCancel">cancel</button>
-      <button data-modal-ok id="pushOk">push &amp; publish</button>
+      <button type="button" class="rw-btn-quiet" data-modal-cancel id="pushCancel">Cancel</button>
+      <button type="button" class="rw-btn-primary" data-modal-ok id="pushOk">Push &amp; publish</button>
     </div>
   </div>
 </div>
 
+<!-- Name / Rename Modal -->
 <div class="mide-modal" id="nameDlg" hidden>
-  <div class="librarian-modal-card">
-    <strong id="nameTitle">name</strong>
+  <div class="librarian-modal-card" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+    <strong id="nameTitle">Name</strong>
     <div class="librarian-path mide-pick-where" id="nameWhere"></div>
-    <label class="mide-field">name<input id="nameIn" spellcheck="false"></label>
-    <label class="mide-field" id="nameTypeRow" hidden>type<select id="nameType">
+    <label class="mide-field">Name<input id="nameIn" spellcheck="true"></label>
+    <label class="mide-field" id="nameTypeRow" hidden>Type<select id="nameType">
       <option>.sky</option><option>.md</option><option>.rosedoc</option><option>.txt</option><option>.viz</option><option>.css</option>
     </select></label>
     <div class="mide-bin-err" id="nameErr"></div>
     <div class="librarian-modal-actions">
-      <button data-modal-cancel id="nameCancel">cancel</button>
-      <button data-modal-ok id="nameOk">ok</button>
+      <button type="button" class="rw-btn-quiet" data-modal-cancel id="nameCancel">Cancel</button>
+      <button type="button" class="rw-btn-primary" data-modal-ok id="nameOk">Save</button>
     </div>
   </div>
 </div>
 
+<!-- Delete / Trash Confirm Modal -->
 <div class="mide-modal" id="askDlg" hidden>
-  <div class="librarian-modal-card">
-    <strong id="askTitle">delete</strong>
+  <div class="librarian-modal-card" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+    <strong id="askTitle">Move to .trash</strong>
     <div class="mide-ask-text" id="askText"></div>
     <div class="librarian-modal-actions">
-      <button data-modal-cancel id="askCancel">keep it</button>
-      <button data-modal-ok id="askOk">move to .trash</button>
+      <button type="button" class="rw-btn-quiet" data-modal-cancel id="askCancel">Keep it</button>
+      <button type="button" class="rw-btn-danger" data-modal-ok id="askOk">Move to .trash</button>
     </div>
   </div>
 </div>
@@ -219,6 +315,7 @@ try {
 <script src="/vendor/codemirror/addon/hint/show-hint.min.js"></script>
 <script src="/vendor/codemirror/addon/hint/css-hint.min.js"></script>
 <script src="/mypi/libs/colorpick/colorpick.js"></script>
-<script src="/app.js?v=20261122-savekeys"></script>
+<script src="/rosewood.js"></script>
+<script src="/app.js?v=20261228-rw010"></script>
 </body>
 </html>

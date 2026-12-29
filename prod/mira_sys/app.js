@@ -70,18 +70,7 @@
     sel.innerHTML = html;
     markTheme();
   }
-  function defaultWwwIfPossible() {
-    // The page's boot script already wrote dsc-pick:mira.ide = POCKET WWW when nothing was saved.
-    // If the loader is up and the choice is still empty, pick WWW now (bundled on this rom's /skins/).
-    var d = dsc();
-    if (!d) return;
-    var c = d.choice();
-    if (!c || c === "system") {
-      var saved = false;
-      try { saved = !!localStorage.getItem("dsc-pick:mira.ide"); } catch (e) {}
-      if (!saved && skinShelf().some(function (s) { return s.code === WWW_CODE; })) d.pick(WWW_CODE);
-    }
-  }
+  function defaultWwwIfPossible() { /* Rosewood OS Orbital Obsidian / Solar Alabaster lead by default */ }
   $("#miraTheme").addEventListener("change", function () { pickTheme($("#miraTheme").value); });
   buildThemeMenu();
   if (dsc()) {
@@ -114,27 +103,39 @@
     }
     window.open(url, "_blank", "noopener");
   }
+  function closeMoreMenu() {
+    var btn = $("#moreBtn"), menu = $("#moreMenu");
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
   (function () {
-    var btn = $("#miraHelp"), menu = $("#miraHelpMenu");
+    var btn = $("#moreBtn"), menu = $("#moreMenu");
     if (!btn || !menu) return;
-    function close() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
-    function toggle() {
-      var on = menu.hidden;
-      menu.hidden = !on;
-      btn.setAttribute("aria-expanded", on ? "true" : "false");
+    function openMenu() {
+      closeMenu(); closeBinMenu();
+      var cp = $("#menuCopyPath");
+      if (cp) cp.hidden = !activeFilePath();
+      menu.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      var r = btn.getBoundingClientRect();
+      var mw = menu.offsetWidth || 210;
+      menu.style.left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8)) + "px";
+      menu.style.top = Math.min(r.bottom + 6, window.innerHeight - menu.offsetHeight - 8) + "px";
     }
-    btn.addEventListener("click", function (e) { e.stopPropagation(); toggle(); });
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (menu.hidden) openMenu(); else closeMoreMenu();
+    });
     menu.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-help]");
-      if (!b) return;
-      e.preventDefault();
-      close();
-      openHelp(b.getAttribute("data-help"));
+      var h = e.target.closest("[data-help]");
+      if (h) { e.preventDefault(); closeMoreMenu(); openHelp(h.getAttribute("data-help")); return; }
+      if (e.target.closest("#menuShortcuts")) { closeMoreMenu(); RW.showShortcuts(); return; }
+      if (e.target.closest("#menuCopyPath")) { closeMoreMenu(); copyTextPath(activeFilePath()); return; }
     });
-    document.addEventListener("click", function (e) {
-      if (!menu.hidden && !e.target.closest(".mira-help-wrap")) close();
-    });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    document.addEventListener("mousedown", function (e) {
+      if (!menu.hidden && !e.target.closest("#moreMenu") && !e.target.closest("#moreBtn")) closeMoreMenu();
+    }, true);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMoreMenu(); });
   })();
 
   // ---------- helpers ----------
@@ -143,10 +144,25 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function status(msg, bad) {
+  function status(msg, bad, toastKind) {
     var s = $("#status");
-    s.textContent = msg || "";
-    s.style.color = bad ? "var(--mira-mark)" : "";
+    if (s) {
+      s.textContent = msg || "";
+      s.style.color = bad ? "var(--dex-role-danger, var(--mira-mark))" : "";
+    }
+    if (bad && msg) RW.toast(msg, "error");
+    else if (toastKind && msg) RW.toast(msg, toastKind);
+  }
+  function copyTextPath(p) {
+    if (!p) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(p).then(
+        function () { RW.toast("Path copied", "success"); },
+        function () { RW.alert({ title: "File path", message: p, ok: "Done" }); }
+      );
+    } else {
+      RW.alert({ title: "File path", message: p, ok: "Done" });
+    }
   }
   function api(path, body) {
     var opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
@@ -281,11 +297,89 @@
   var face = "page";
   function pageDirty() { return page && (edHdr.getValue() !== page.clean.h || edMd.getValue() !== page.clean.m); }
   function sheetDirty() { return sheet && edCss.getValue() !== sheet.clean; }
+  function activeFilePath() {
+    if (face === "page" && page) return page.file || "";
+    if (face === "css" && sheet) return sheet.file || "";
+    return "";
+  }
+  var lastActiveBroadcast = null;
+  function broadcastActive(cabPath) {
+    var de = window.__DESK_EMBED;
+    if (!de || typeof de.post !== "function") return;
+    var next = cabPath || "";
+    if (lastActiveBroadcast === null && !next) return; // never wipe sideCAB on startup
+    if (next === lastActiveBroadcast) return;
+    lastActiveBroadcast = next;
+    try { de.post("active", { path: next }); } catch (e) {}
+  }
+  function binFormDirty() {
+    var f = $("#binForm");
+    if (!f || f.hidden) return false;
+    return !!($("#binPath").value.trim() || $("#binName").value.trim());
+  }
+  function driveDirtyState() {
+    var pD = !!pageDirty(), sD = !!sheetDirty(), fD = binFormDirty();
+    var dirty = pD || sD || fD;
+    var item = "";
+    if (pD && page) item = page.rel;
+    else if (sD && sheet) item = sheet.rel || sheet.name;
+    else if (fD) item = "Add bin form";
+    return { dirty: dirty, title: document.title || "miraIDE", item: item };
+  }
+  var lastReportedDirty = null;
+  function reportDriveDirty() {
+    var st = driveDirtyState();
+    document.documentElement.dataset.dirty = st.dirty ? "true" : "false";
+    window.__rosewoodDirty = st.dirty;
+    if (lastReportedDirty !== st.dirty) {
+      lastReportedDirty = st.dirty;
+      var de = window.__DESK_EMBED;
+      if (de && typeof de.post === "function") {
+        try { de.post("dirty", { dirty: st.dirty, title: st.title, item: st.item }); } catch (e) {}
+      }
+    }
+  }
+  window.addEventListener("message", function (e) {
+    var de = window.__DESK_EMBED;
+    var d = e && e.data;
+    if (!de || !d || typeof d !== "object" || d.desk !== "cc.srf" || d.t !== "query-dirty") return;
+    if (e.source !== window.parent || e.origin !== de.desk) return;
+    reportDriveDirty();
+    var st = driveDirtyState();
+    de.post("dirty-state", { query_id: d.query_id, dirty: st.dirty, title: st.title, item: st.item });
+  });
+  function updateWinTitle() {
+    var name = "";
+    var dirty = false;
+    if (face === "page" && page) {
+      name = page.rel.split("/").pop();
+      dirty = !!pageDirty();
+    } else if (face === "css" && sheet) {
+      name = (sheet.rel || sheet.name).split("/").pop();
+      dirty = !!sheetDirty();
+    }
+    var full = name ? ("miraIDE · " + name + (dirty ? " •" : "")) : "miraIDE";
+    document.title = full;
+    var wt = $("#winTitle");
+    if (wt) wt.textContent = full;
+    var mb = $("#modeBadge");
+    if (mb) {
+      if (face === "page" && page) {
+        mb.textContent = /\.rosedoc$/i.test(page.rel) ? "roseDOC" : isSky(page.rel) ? "Sky" : isTxt(page.rel) ? "Text" : "Markdown";
+      } else if (face === "css" && sheet) {
+        mb.textContent = /\.viz$/i.test(sheet.name) ? "Site CSS (.viz)" : "Stylesheet (.css)";
+      } else {
+        mb.textContent = "";
+      }
+    }
+  }
   function showPath() {
     var t = face === "page"
-      ? (page ? page.siteName + " / " + page.rel + (pageDirty() ? " *" : "") : "no page open")
-      : (sheet ? (sheet.rel != null ? sheet.siteName + " / " + sheet.rel : "styles / " + sheet.name) + (sheetDirty() ? " *" : "") : "no sheet open");
+      ? (page ? page.siteName + " / " + page.rel + (pageDirty() ? " •" : "") : "No page open")
+      : (sheet ? (sheet.rel != null ? sheet.siteName + " / " + sheet.rel : "Styles / " + sheet.name) + (sheetDirty() ? " •" : "") : "No stylesheet open");
     $("#path").textContent = t;
+    updateWinTitle();
+    reportDriveDirty();
   }
   [edHdr, edMd, edCss].forEach(function (e) { e.on("change", showPath); });
 
@@ -304,7 +398,10 @@
     edHdr.setOption("readOnly", pageOn ? false : "nocursor");
     edMd.setOption("readOnly", pageOn ? false : "nocursor");
     edCss.setOption("readOnly", sheetOn ? false : "nocursor");
-    $("#keepBtn").disabled = face === "css" ? !sheetOn : !pageOn;
+    var canKeep = face === "css" ? sheetOn : pageOn;
+    $("#keepBtn").hidden = !canKeep;
+    $("#keepBtn").disabled = !canKeep;
+    broadcastActive(face === "page" && page ? (page.cabinetPath || "") : "");
   }
   $$(".readme-tab").forEach(function (b) { b.addEventListener("click", function () { setFace(b.getAttribute("data-face")); }); });
 
@@ -324,44 +421,61 @@
 
   // ---------- open / keep ----------
   function openPage(binIdx, binName, rel, quiet) {
-    if (page && page.bin === binIdx && page.rel === rel) return;
+    if (page && page.bin === binIdx && page.rel === rel) { setFace("page"); return; }
+    var proceed = function () {
+      api("/api/page?bin=" + binIdx + "&rel=" + encodeURIComponent(rel)).then(function (j) {
+        if (j.error) return status(j.error, true);
+        page = { bin: binIdx, root: bins[binIdx].root, siteName: binName, rel: rel, file: j.file || "", cabinetPath: j.cabinet_path || "", sha: j.sha, clean: { h: j.headers, m: j.markdown } };
+        var sky = isSky(rel), txt = isTxt(rel);
+        var mode = sky ? "sky-md" : txt ? "text/plain" : "pocket-md";
+        if (edMd.getOption("mode") !== mode) edMd.setOption("mode", mode);
+        var bar = $("#mdPaneLabel");
+        if (bar) bar.textContent = sky ? "Page · Sky" : txt ? "Page · Text" : "Page · Markdown";
+        edHdr.setValue(j.headers); edMd.setValue(j.markdown);
+        edHdr.clearHistory(); edMd.clearHistory();
+        setFace("page"); markOpen(); status("Opened " + rel); pvSoon();
+        broadcastActive(page.cabinetPath || "");
+      });
+    };
     if (pageDirty()) {
-      if (quiet) { status("preview moved to " + rel + " (unsaved page stays here)"); return; }
-      if (!confirm("Drop unsaved page changes?")) return;
+      if (quiet) { status("Preview moved to " + rel + " (unsaved page stays here)"); return; }
+      RW.confirm({ title: "Discard unsaved changes?", message: "You have unsaved edits in " + page.rel + ". Drop them and open " + rel + "?", ok: "Discard & open", danger: true }).then(function (ok) { if (ok) proceed(); });
+      return;
     }
-    api("/api/page?bin=" + binIdx + "&rel=" + encodeURIComponent(rel)).then(function (j) {
-      if (j.error) return status(j.error, true);
-      page = { bin: binIdx, root: bins[binIdx].root, siteName: binName, rel: rel, sha: j.sha, clean: { h: j.headers, m: j.markdown } };
-      var sky = isSky(rel), txt = isTxt(rel);
-      var mode = sky ? "sky-md" : txt ? "text/plain" : "pocket-md";  // .md and .rosedoc: markdown
-      if (edMd.getOption("mode") !== mode) edMd.setOption("mode", mode);
-      var bar = $(".readme-pane.is-md .readme-pane-bar");
-      if (bar) bar.textContent = sky ? "page - sky" : txt ? "page - text" : "page - markdown";
-      edHdr.setValue(j.headers); edMd.setValue(j.markdown);
-      edHdr.clearHistory(); edMd.clearHistory();
-      setFace("page"); markOpen(); status("opened " + rel); pvSoon();
-    });
+    proceed();
   }
   function openSheet(name) {
-    if (sheetDirty() && !confirm("Drop unsaved sheet changes?")) return;
-    api("/api/sheet?name=" + encodeURIComponent(name)).then(function (j) {
-      if (j.error) return status(j.error, true);
-      sheet = { name: j.name, sha: j.sha, clean: j.text };
-      edCss.setValue(j.text); edCss.clearHistory();
-      $("#sheetBar").textContent = "sheet - " + j.name;
-      closePicker(); setFace("css"); renderCoatPalette(); markOpen(); status("opened " + j.name);
-    });
+    var proceed = function () {
+      api("/api/sheet?name=" + encodeURIComponent(name)).then(function (j) {
+        if (j.error) return status(j.error, true);
+        sheet = { name: j.name, file: j.file || "", sha: j.sha, clean: j.text };
+        edCss.setValue(j.text); edCss.clearHistory();
+        $("#sheetBar").textContent = "Sheet · " + j.name;
+        closePicker(); setFace("css"); renderCoatPalette(); markOpen(); status("Opened " + j.name);
+      });
+    };
+    if (sheetDirty()) {
+      RW.confirm({ title: "Discard unsaved stylesheet changes?", message: "You have unsaved edits in " + sheet.name + ". Drop them and open " + name + "?", ok: "Discard & open", danger: true }).then(function (ok) { if (ok) proceed(); });
+      return;
+    }
+    proceed();
   }
   // a bin's own sheet (style.viz, any .viz / .css): same css face, kept back into the bin
   function openSiteSheet(binIdx, binName, rel) {
-    if (sheetDirty() && !confirm("Drop unsaved sheet changes?")) return;
-    api("/api/site-sheet?bin=" + binIdx + "&rel=" + encodeURIComponent(rel)).then(function (j) {
-      if (j.error) return status(j.error, true);
-      sheet = { name: j.name, sha: j.sha, clean: j.text, bin: binIdx, root: bins[binIdx].root, siteName: binName, rel: rel };
-      edCss.setValue(j.text); edCss.clearHistory();
-      $("#sheetBar").textContent = "sheet - " + rel + (/\.viz$/i.test(rel) ? " (viz: plain css)" : "");
-      setFace("css"); renderCoatPalette(); markOpen(); status("opened " + rel);
-    });
+    var proceed = function () {
+      api("/api/site-sheet?bin=" + binIdx + "&rel=" + encodeURIComponent(rel)).then(function (j) {
+        if (j.error) return status(j.error, true);
+        sheet = { name: j.name, file: j.file || "", sha: j.sha, clean: j.text, bin: binIdx, root: bins[binIdx].root, siteName: binName, rel: rel };
+        edCss.setValue(j.text); edCss.clearHistory();
+        $("#sheetBar").textContent = "Sheet · " + rel + (/\.viz$/i.test(rel) ? " (plain CSS)" : "");
+        setFace("css"); renderCoatPalette(); markOpen(); status("Opened " + rel);
+      });
+    };
+    if (sheetDirty()) {
+      RW.confirm({ title: "Discard unsaved stylesheet changes?", message: "You have unsaved edits in " + (sheet.rel || sheet.name) + ". Drop them and open " + rel + "?", ok: "Discard & open", danger: true }).then(function (ok) { if (ok) proceed(); });
+      return;
+    }
+    proceed();
   }
   function sheetReq(extra) {  // what names the open sheet to the server
     var o = sheet.rel != null ? { bin: sheet.bin, rel: sheet.rel } : { name: sheet.name };
@@ -380,7 +494,7 @@
         .then(function (j) { if (j.ok) { sheet.sha = j.sha; sheet.clean = edCss.getValue(); sheetSoon(); } return j; });
     }
     req.then(function (j) {
-      if (j.ok) status("kept");
+      if (j.ok) status("Saved " + (face === "page" ? page.rel : (sheet.rel != null ? sheet.rel : sheet.name)), false, "success");
       else if (j._status === 409) status("not kept: the file changed on disk since you opened it. Reopen it first.", true);
       else status("not kept: " + (j.error || j._status), true);
       showPath();
@@ -394,7 +508,6 @@
       if (!modal) { e.preventDefault(); keep(); }
     }
     if (e.key === "Escape" && !$("#picker").hidden) closePicker();
-    if (e.key === "Escape" && !$("#binDlg").hidden) closeBinDlg();
     if (e.key === "Escape" && !$("#fileMenu").hidden) closeMenu();
     if (e.key === "Escape" && !$("#nameDlg").hidden) closeName(null);
     if (e.key === "Escape" && !$("#askDlg").hidden) closeAsk(false);
@@ -429,27 +542,33 @@
   });
   $("#pickCancel").addEventListener("click", closePicker);
   $("#picker").addEventListener("click", function (e) { if (e.target.id === "picker") closePicker(); });
-  $("#openBtn").addEventListener("click", function () {
-    if (face === "css") openPicker(); else setRail(true);
-  });
+  $("#openBtn").addEventListener("click", function () { openPicker(); });
 
-  // ---------- host bins: the left rail ----------
+  // ---------- host bins: the left rail (Collapsed Sidebar Rail Rule) ----------
   var bins = [];
   var active = -1;
   var BIN_KEY = "mide.bin";
+  function railOpen() { return !$("#stage").classList.contains("is-rail-shut"); }
   function setRail(open) {
-    $(".mide").classList.toggle("rail-folded", !open);
+    $("#stage").classList.toggle("is-rail-shut", !open);
+    var btn = $("#railToggle");
+    if (btn) {
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      var tip = open ? "Hide bins" : "Show bins";
+      btn.setAttribute("aria-label", tip);
+      RW.setTip(btn, tip, "Ctrl+B");
+    }
     try { localStorage.setItem("mide.rail", open ? "open" : "folded"); } catch (e) {}
-    [edHdr, edMd, edCss].forEach(function (e) { e.refresh(); });
+    setTimeout(function () { [edHdr, edMd, edCss].forEach(function (e) { e.refresh(); }); }, 150);
   }
-  $("#railFold").addEventListener("click", function () { setRail(false); });
-  $("#railOpen").addEventListener("click", function () { setRail(true); });
+  $("#railToggle").addEventListener("click", function () { setRail(!railOpen()); });
 
   function renderBins() {
     $("#bins").innerHTML = bins.map(function (b, i) {
-      return '<div class="it bin' + (i === active ? " on" : "") + '" data-bin="' + i + '" title="' + escapeHtml(b.root) + '">' +
-        "<span>" + escapeHtml(b.name) + '</span><button class="mide-bin-x" data-unbin="' + i + '" title="remove from list (folder stays on disk)">&times;</button></div>';
-    }).join("") || '<div class="it other">no bins yet</div>';
+      return '<div class="it bin' + (i === active ? " on" : "") + '" data-bin="' + i + '" data-tip="' + escapeHtml(b.root) + '">' +
+        RW.icon("folder") +
+        "<span>" + escapeHtml(b.name) + '</span><button type="button" class="mide-bin-x" data-unbin="' + i + '" data-tip="Remove from list (folder stays on disk)" aria-label="Remove bin">' + RW.icon("x") + '</button></div>';
+    }).join("") || '<div class="mide-empty">No bins yet. Click <b>+ Bin</b> to add a project folder.</div>';
   }
   function loadBins(pick) {
     return api("/api/bins").then(function (j) {
@@ -463,22 +582,62 @@
       renderBins(); renderTree(); pushRefresh();
     });
   }
-  $("#bins").addEventListener("click", function (e) {
-    var x = e.target.closest("[data-unbin]");
-    if (x) {
-      var b = bins[+x.dataset.unbin];
-      if (!confirm('Remove "' + b.name + '" from the bin list?\nThe folder stays on disk.')) return;
-      return api("/api/bins/remove", { root: b.root }).then(function (j) {
+  function removeBinAt(idx) {
+    var b = bins[idx];
+    if (!b) return;
+    RW.confirm({
+      title: "Remove bin from list?",
+      message: 'Remove "' + b.name + '" from Host Bins? The folder on disk stays untouched.',
+      ok: "Remove",
+      danger: true
+    }).then(function (yes) {
+      if (!yes) return;
+      api("/api/bins/remove", { root: b.root }).then(function (j) {
         if (j.error) return status(j.error, true);
         var cur = bins[active] && bins[active].root;
-        active = -1; loadBins(cur === b.root ? null : cur); status("removed " + b.name + " from the list");
+        active = -1; loadBins(cur === b.root ? null : cur);
+        status("Removed " + b.name + " from bins", false, "info");
       });
-    }
+    });
+  }
+  $("#bins").addEventListener("click", function (e) {
+    var x = e.target.closest("[data-unbin]");
+    if (x) { removeBinAt(+x.dataset.unbin); return; }
     var row = e.target.closest("[data-bin]");
     if (!row) return;
     active = +row.dataset.bin;
     try { localStorage.setItem(BIN_KEY, bins[active].root); } catch (err) {}
+    if ($("#railSearch")) $("#railSearch").value = "";
     renderBins(); renderTree(); pushRefresh();
+  });
+
+  // In-place search inside active bin (Ctrl+K)
+  var searchTimer = 0;
+  function renderSearchResults(q) {
+    if (active < 0) return;
+    api("/api/search?bin=" + active + "&q=" + encodeURIComponent(q)).then(function (j) {
+      if (j.error) return;
+      var items = j.items || [];
+      if (!items.length) {
+        $("#tree").innerHTML = '<div class="mide-empty">No files matching "' + escapeHtml(q) + '".</div>';
+        return;
+      }
+      $("#tree").innerHTML = items.map(function (it) {
+        var isPage = it.kind === "md" || it.kind === "sky" || it.kind === "rosedoc" || it.kind === "txt" || isSiteSheet(it.kind);
+        var cls = it.kind === "dir" ? "dir" : isPage ? "card" : "other";
+        var label = it.kind === "rosedoc" ? it.rel.replace(/\.rosedoc$/i, "") : it.rel;
+        return '<div class="it ' + cls + '" style="--d:0" data-rel="' + escapeHtml(it.rel) + '" data-kind="' + it.kind + '" data-tip="' + escapeHtml(it.rel) + '">' +
+          RW.icon(it.kind === "dir" ? "folder" : isSiteSheet(it.kind) ? "sheet" : "file") +
+          "<span>" + escapeHtml(label) + "</span></div>";
+      }).join("");
+      markOpen();
+    });
+  }
+  $("#railSearch").addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    var q = this.value.trim();
+    if (!q) { renderTree(); return; }
+    searchTimer = setTimeout(function () { renderSearchResults(q); }, 140);
   });
 
   // tree: lazy, one folder at a time
@@ -494,7 +653,7 @@
         var cls = it.kind === "dir" ? "dir" : isPage ? "card" : "other";
         var label = it.kind === "rosedoc" ? it.name.replace(/\.rosedoc$/i, "") : it.name;
         return '<div class="it ' + cls + (openDirs[it.rel] ? " open" : "") + '" style="--d:' + depth + '" data-kind="' + it.kind + '" data-rel="' + escapeHtml(it.rel) + '"' +
-          (isPage ? "" : it.kind === "dir" ? "" : ' title="not a page"') + "><span>" + escapeHtml(label) + "</span>" +
+          (isPage ? "" : it.kind === "dir" ? "" : ' data-tip="Not an editable page"') + "><span>" + escapeHtml(label) + "</span>" +
           (it.kind === "rosedoc" ? '<span class="n">doc</span>' : isSiteSheet(it.kind) ? '<span class="n">' + it.kind + "</span>" : "") + "</div>";
       }).join("") || '<div class="it other" style="--d:' + depth + '">empty</div>';
       holder.querySelectorAll(".it.dir.open").forEach(function (d) { d.after(kids(d.dataset.rel, depth + 1)); });
@@ -568,13 +727,16 @@
       fsAt = { rel: "", kind: "root", dir: holder ? holder.dataset.of || "" : "", name: "" };
     }
     var m = $("#fileMenu");
-    m.querySelectorAll('[data-fs-act="rename"],[data-fs-act="trash"]').forEach(function (b) { b.disabled = !row; });
-    $("#fileMenuWhere").textContent = bins[active].name + (fsAt.dir ? " / " + fsAt.dir : " /");
+    m.querySelectorAll('[data-fs-act="rename"],[data-fs-act="copypath"],[data-fs-act="trash"]').forEach(function (b) { b.hidden = !row; });
+    var sep1 = $("#fileMenuItemSep"), sep2 = $("#fileMenuTrashSep");
+    if (sep1) sep1.hidden = !row;
+    if (sep2) sep2.hidden = !row;
     m.hidden = false;
     var w = m.offsetWidth, h = m.offsetHeight;
-    m.style.left = Math.max(2, Math.min(e.clientX, window.innerWidth - w - 4)) + "px";
-    m.style.top = Math.max(2, Math.min(e.clientY, window.innerHeight - h - 4)) + "px";
-    m.querySelector("button:not(:disabled)").focus();
+    m.style.left = Math.max(6, Math.min(e.clientX, window.innerWidth - w - 6)) + "px";
+    m.style.top = Math.max(6, Math.min(e.clientY, window.innerHeight - h - 6)) + "px";
+    var firstBtn = m.querySelector("button:not([hidden])");
+    if (firstBtn) firstBtn.focus();
   });
   document.addEventListener("mousedown", function (e) {
     if (!$("#fileMenu").hidden && !e.target.closest("#fileMenu")) closeMenu();
@@ -597,6 +759,10 @@
     if (act === "new" || act === "mkdir") fsNew(at, act === "mkdir");
     else if (act === "shell" || act === "style") fsNewNamed(at, act === "shell" ? "_shell.sky" : "style.viz");
     else if (act === "rename") fsRename(at);
+    else if (act === "copypath") {
+      var b = bins[active];
+      if (b && at.rel) copyTextPath(b.root.replace(/[\\/]+$/, "") + "/" + at.rel);
+    }
     else if (act === "trash") fsTrash(at);
   });
 
@@ -757,8 +923,8 @@
     })).then(function () {
       if (bins.length !== list.length) return;
       var b = bins[active], on = b && linked[b.root];
-      $("#pushGroup").hidden = !on;
-      $("#pushBtn").title = on ? "push " + b.name + " to " + on.user + " @ " + on.site : "";
+      $("#pushBtn").hidden = !on;
+      RW.setTip($("#pushBtn"), on ? "Push " + b.name + " to " + on.user + " @ " + on.site : "");
       $("#pushBtn").classList.toggle("is-linked", !!on);
       $$("#bins .it.bin").forEach(function (n) { var x = bins[+n.dataset.bin]; n.classList.toggle("is-linked", !!(x && linked[x.root])); });
     });
@@ -773,15 +939,16 @@
     binAt = +row.dataset.bin;
     var b = bins[binAt], on = !!linked[b.root];
     var m = $("#binMenu");
-    $("#binMenuWhere").textContent = b.name + (on ? "  ->  " + linked[b.root].user + " @ " + linked[b.root].site.replace(/^https?:\/\//, "") : "");
-    m.querySelector('[data-bin-act="link"]').textContent = on ? "change be.imported link..." : "link to be.imported...";
-    m.querySelector('[data-bin-act="push"]').disabled = !on;
-    m.querySelector('[data-bin-act="unlink"]').disabled = !on;
+    var linkSpan = m.querySelector('[data-bin-act="link"] span');
+    if (linkSpan) linkSpan.textContent = on ? "Change be.imported link…" : "Link to be.imported…";
+    m.querySelector('[data-bin-act="push"]').hidden = !on;
+    m.querySelector('[data-bin-act="unlink"]').hidden = !on;
     m.hidden = false;
     var w = m.offsetWidth, h = m.offsetHeight;
-    m.style.left = Math.max(2, Math.min(e.clientX, window.innerWidth - w - 4)) + "px";
-    m.style.top = Math.max(2, Math.min(e.clientY, window.innerHeight - h - 4)) + "px";
-    m.querySelector("button:not(:disabled)").focus();
+    m.style.left = Math.max(6, Math.min(e.clientX, window.innerWidth - w - 6)) + "px";
+    m.style.top = Math.max(6, Math.min(e.clientY, window.innerHeight - h - 6)) + "px";
+    var fb = m.querySelector("button:not([hidden])");
+    if (fb) fb.focus();
   });
   document.addEventListener("mousedown", function (e) {
     if (!$("#binMenu").hidden && !e.target.closest("#binMenu")) closeBinMenu();
@@ -794,6 +961,7 @@
     var act = b.dataset.binAct, i = binAt;
     if (act === "link") linkOpen(i);
     else if (act === "push") pushOpen(i);
+    else if (act === "remove") removeBinAt(i);
     else if (act === "unlink") {
       askYes("unlink", "Unlink <code>" + escapeHtml(bins[i].name) + "</code> from be.imported? mira forgets the push key " +
         "and what it last pushed. Nothing on the site or in the bin changes.", "unlink").then(function (yes) {
@@ -978,14 +1146,26 @@
     else if (!$("#pushDlg").hidden) pushClose();
   });
 
-  // add a bin: typed path, or browse (File Cabinet folder pick)
-  function closeBinDlg() { $("#binDlg").hidden = true; }
+  // Inline Add Bin form (HIG: one consistent bronze toggle, inline form pushes content down)
+  function setBinForm(open) {
+    var form = $("#binForm"), btn = $("#binAdd");
+    form.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    var g = btn.querySelector(".rw-toggle-glyph");
+    if (g) g.textContent = open ? "−" : "+";
+    $("#binErr").textContent = "";
+    if (open) {
+      $("#binPath").focus();
+    } else {
+      $("#binPath").value = "";
+      $("#binName").value = "";
+    }
+    reportDriveDirty();
+  }
   $("#binAdd").addEventListener("click", function () {
-    $("#binDlg").hidden = false; $("#binErr").textContent = "";
-    $("#binPath").value = ""; $("#binName").value = ""; $("#binPath").focus();
+    setBinForm($("#binForm").hidden);
   });
-  $("#binCancel").addEventListener("click", closeBinDlg);
-  $("#binDlg").addEventListener("click", function (e) { if (e.target.id === "binDlg") closeBinDlg(); });
+  $("#binCancel").addEventListener("click", function () { setBinForm(false); });
   function pickFolder() {
     var pw = window.pywebview && window.pywebview.api;
     if (pw && typeof pw.pick_folder === "function" && !window.__desk) {
@@ -994,24 +1174,25 @@
     return api("/api/pick-folder", {});
   }
   $("#binBrowse").addEventListener("click", function () {
-    $("#binErr").textContent = "choose a folder in the window that opens...";
+    $("#binErr").textContent = "Opening folder picker…";
     pickFolder().then(function (j) {
-      $("#binErr").textContent = j && j.path ? "" : "no folder picked. Type the path instead.";
-      if (j && j.path) $("#binPath").value = j.path;
+      $("#binErr").textContent = j && j.path ? "" : "No folder picker available here. Type the full path instead.";
+      if (j && j.path) { $("#binPath").value = j.path; reportDriveDirty(); }
     });
   });
-  function addBin() {
+  function addBin(e) {
+    if (e && e.preventDefault) e.preventDefault();
     api("/api/bins/add", { root: $("#binPath").value, name: $("#binName").value }).then(function (j) {
       if (j.error) { $("#binErr").textContent = j.error; return; }
-      closeBinDlg();
+      setBinForm(false);
       var b = j.bins[j.index];
-      try { localStorage.setItem(BIN_KEY, b.root); } catch (e) {}
-      openDirs = {}; loadBins(b.root); status(j.note || "added bin " + b.name);
+      try { localStorage.setItem(BIN_KEY, b.root); } catch (err) {}
+      openDirs = {}; loadBins(b.root); status(j.note || "Added bin " + b.name, false, "success");
     });
   }
-  $("#binOk").addEventListener("click", addBin);
+  $("#binForm").addEventListener("submit", addBin);
   ["#binPath", "#binName"].forEach(function (s) {
-    $(s).addEventListener("keydown", function (e) { if (e.key === "Enter") addBin(); });
+    $(s).addEventListener("input", reportDriveDirty);
   });
 
   // ---------- :root palette (ported from DEVOPS librarian.js) ----------
@@ -1128,7 +1309,7 @@
         if (g === "color") {
           var c = parseRootColorValue(v.value);
           html += '<button type="button" class="readme-coat-swatch" data-k="swatch" data-kind="' + c.kind +
-            '" style="--sw:' + c.hex + '" title="Pick a color" aria-label="' + n + ' color" aria-haspopup="dialog"></button>' +
+            '" style="--sw:' + c.hex + '" data-tip="Pick a color" aria-label="' + n + ' color" aria-haspopup="dialog"></button>' +
             '<input type="text" data-k="hextext" class="readme-coat-hex" spellcheck="false" value="' + escapeHtml(c.display) + '">';
         } else {
           html += '<input type="text" data-k="text" value="' + escapeHtml(v.value) + '"' + (g === "font" ? ' list="coatFonts"' : "") + ">";
@@ -1194,9 +1375,18 @@
       seed.forEach(function (p) { t = rewriteRootVar(t, p[0], p[1]); });
       edCss.setValue(t);
     } else {
-      var n = prompt(what === "color" ? "color var name (--name)" : "type var name (--name)", "--");
-      if (!n || !/^--[A-Za-z0-9-_]+$/.test(n)) return;
-      setVar(n, what === "color" ? "#808080" : '"Departure Mono", monospace');  // skin-lint: data (her sheet's colors)
+      RW.prompt({
+        title: what === "color" ? "Add color variable" : "Add type variable",
+        message: "Enter a CSS custom property name starting with --",
+        label: "Variable name",
+        value: "--",
+        ok: "Add"
+      }).then(function (n) {
+        if (!n || !/^--[A-Za-z0-9-_]+$/.test(n)) return;
+        setVar(n, what === "color" ? "#808080" : '"Departure Mono", monospace');
+        renderCoatPalette();
+      });
+      return;
     }
     renderCoatPalette();
   });
@@ -1216,7 +1406,7 @@
       openPage(m.bin, bins[m.bin].name, m.rel, true);
     };
   } catch (e) {}
-  function pvMark() { $("#pvBtn").classList.toggle("is-live", pvOn); }
+  function pvMark() { $("#pvBtn").classList.toggle("is-live", pvOn); $("#pvBtn").setAttribute("aria-pressed", pvOn ? "true" : "false"); }
   function pvPaint() {
     if (!page) return Promise.resolve(null);
     var at = page;
@@ -1282,5 +1472,37 @@
   setFace((function () { try { return localStorage.getItem("mide.face"); } catch (e) { return null; } })());
   setRail((function () { try { return localStorage.getItem("mide.rail"); } catch (e) { return null; } })() !== "folded");
   loadBins((function () { try { return localStorage.getItem("mide.bin"); } catch (e) { return null; } })());
+  // ---------- Rosewood Keyboard Shortcuts ----------
+  document.addEventListener("keydown", function (e) {
+    var mod = e.ctrlKey || e.metaKey;
+    var tag = (e.target && e.target.tagName || "").toLowerCase();
+    var inInput = tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable);
+    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b") {
+      e.preventDefault(); setRail(!railOpen()); return;
+    }
+    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (!railOpen()) setRail(true);
+      $("#railSearch").focus(); $("#railSearch").select();
+      return;
+    }
+    if (mod && !e.shiftKey && !e.altKey && e.key === "1") { e.preventDefault(); setFace("page"); return; }
+    if (mod && !e.shiftKey && !e.altKey && e.key === "2") { e.preventDefault(); setFace("css"); return; }
+    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "o") { e.preventDefault(); openPicker(); return; }
+    if (mod && e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") { e.preventDefault(); pvWindow(); return; }
+    if (mod && e.key === "/") { e.preventDefault(); RW.showShortcuts(); return; }
+    if (!mod && !e.altKey && e.key === "?" && !inInput) { e.preventDefault(); RW.showShortcuts(); return; }
+    if (e.key === "F2" && !inInput) {
+      var sel = $("#tree .it.on[data-rel]");
+      if (sel && active >= 0) {
+        e.preventDefault();
+        var r = sel.dataset.rel, k = sel.dataset.kind;
+        fsRename({ rel: r, kind: k, dir: k === "dir" ? r : parentOf(r), name: baseOf(r) });
+      }
+      return;
+    }
+    if (e.key === "Escape" && !$("#binForm").hidden) { setBinForm(false); }
+  });
+  reportDriveDirty();
   window.addEventListener("beforeunload", function (e) { if (pageDirty() || sheetDirty()) { e.preventDefault(); e.returnValue = ""; } });
 })();

@@ -1,15 +1,42 @@
 {
-  "title": "MIRA IDE",
+  "title": "miraIDE",
   "sku": "mira.ide",
   "id": "mira.ide",
   "profile": "desk",
   "width": 1400,
-  "height": 800,
+  "height": 820,
   "debug": false,
   "port": 43187,
-  "spawn": "python prod\\mira_sys\\server.py",
-  "description": "The MIRA editor, standalone: page headers + markdown, and the shared CSS sheets with a :root palette.",
+  "spawn": [
+    "python",
+    "prod\\mira_sys\\server.py"
+  ],
+  "description": "A local studio for writing pages, Markdown, Sky templates, and shared CSS styles.",
   "producer_id": "mira",
   "producer": "MIRA",
-  "producer_chip": "mira"
+  "producer_chip": "mira",
+  "category": "Studios",
+  "version": "0.1.0",
+  "drive": {
+    "standard": "1",
+    "manual": "DRIVE.md",
+    "mode": "operator"
+  },
+  "cli": {
+    "name": "mide",
+    "script": "mide.py",
+    "description": "miraIDE bins, pages, Markdown, Sky templates and shared CSS sheets",
+    "usage": "mide status · mide bins · mide ls <bin> · mide read-page <bin> <rel>",
+    "reads": [
+      "status",
+      "bins",
+      "ls",
+      "tree",
+      "find",
+      "read-page",
+      "sheets",
+      "read-sheet",
+      "preview-check"
+    ]
+  }
 }

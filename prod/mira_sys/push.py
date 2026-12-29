@@ -56,6 +56,9 @@ def push_dir() -> Path:
     d = os.environ.get("MIDE_PUSH_DIR")
     if d:
         return Path(d)
+    app_data = os.environ.get("ROSEWOOD_APP_DATA_DIR", "").strip()
+    if app_data:
+        return Path(app_data) / "mira.ide" / "push"
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
     return Path(base) / "mira.ide" / "push"
 

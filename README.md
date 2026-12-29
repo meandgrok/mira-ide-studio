@@ -1,6 +1,6 @@
-![MIRA IDE](header.png)
+![miraIDE](header.png)
 
-# MIRA IDE
+# miraIDE
 
 **Early-stage production — runs.**
 
@@ -20,6 +20,10 @@ A live **preview** window paints the open page, including unsaved text, the way 
 Pages live in **bins**: folders you pick and see in the left rail, each with a file tree, new file / new folder / rename / delete (delete moves items to a `.trash` folder inside the bin, nothing is erased). KEEP (or Ctrl+S) saves, and refuses if the file changed on disk since it was opened.
 
 MIRA IDE is part of the Pocket ROM family. It can run on its own, or be dropped into the `roms/` folder of [rom-deck-surface](https://github.com/meandgrok/rom-deck-surface), the ROM DECK Surface. Its look follows the shared skin system described in [dsc-format](https://github.com/meandgrok/dsc-format).
+
+## Drive it with Grok!
+
+`miraIDE` ships a full **Drive it with Grok** manual in [DRIVE.md](DRIVE.md) and a local CLI (`mide.py`) registered in `rom.manifest`, so Grok can browse bins, read and edit pages and shared stylesheets, and run preview checks safely inside your open project.
 
 ## Quick start
 

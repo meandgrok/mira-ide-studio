@@ -43,11 +43,14 @@
 :root[data-dsc-skin] .dex-shell-title { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; position: static; }
 :root[data-dsc-skin] .dex-shell-mark:hover { background: none; color: var(--dex-role-bar-stamp-ink); }
 :root[data-dsc-skin] .dex-shell-mark::after {
-  content: attr(data-shell-stamp); display: var(--dex-role-bar-stamp-show);
-  padding: 1px 5px 0; position: relative; top: -2px;
-  font: 700 8px/1.2 var(--dex-role-font-label); letter-spacing: 0.24em; text-transform: uppercase;
-  color: var(--dex-role-bar-stamp-ink); border: 1.25px solid var(--dex-role-bar-stamp-ink);
-  border-radius: var(--dex-role-radius-sm); transform: rotate(-3deg); opacity: 0.85;
+  content: none; display: none; /* stamp slot hidden by default; only DETECTIVE opts in (DSC-STAMP 20261224) */
+  padding: var(--dex-role-bar-stamp-pad); position: relative; top: var(--dex-role-bar-stamp-top);
+  font: var(--dex-role-bar-stamp-weight) var(--dex-role-bar-stamp-size)/1.2 var(--dex-role-bar-stamp-font);
+  letter-spacing: var(--dex-role-bar-stamp-track); text-transform: var(--dex-role-bar-stamp-case);
+  color: var(--dex-role-bar-stamp-ink); background: var(--dex-role-bar-stamp-bg);
+  border: var(--dex-role-bar-stamp-border); border-radius: var(--dex-role-bar-stamp-radius);
+  box-shadow: var(--dex-role-bar-stamp-shadow);
+  transform: rotate(var(--dex-role-bar-stamp-rot)); opacity: var(--dex-role-bar-stamp-opacity); white-space: nowrap;
 }
 :root[data-dsc-skin] .dex-shell-chip {
   padding: 2px 6px; font: 11px var(--dex-role-font-label); letter-spacing: 0.06em;
@@ -69,12 +72,16 @@
 :root[data-dsc-skin] .dex-shell [data-deck-window-controls] { display: flex; align-items: center; gap: 4px; align-self: stretch; }
 :root[data-dsc-skin] .dex-shell [data-deck-window-controls] .dh-cap-btn {
   width: var(--dex-role-cap-btn-size); height: var(--dex-role-cap-btn-size); padding: 0; margin: auto 0;
-  display: grid; place-items: center; opacity: 1;
+  display: grid; place-items: center; opacity: 1; line-height: 1;
   background: var(--dex-role-cap-btn); color: var(--dex-role-cap-btn-ink);
   border: var(--dex-role-edge-w) solid var(--dex-role-cap-btn-edge); border-radius: var(--dex-role-cap-btn-radius);
   box-shadow: var(--dex-role-cap-btn-bevel); font: 600 11px/1 var(--dex-role-font);
 }
-:root[data-dsc-skin] .dex-shell [data-deck-window-controls] .dh-cap-btn svg { width: 10px; height: 10px; stroke: currentColor; }
+:root[data-dsc-skin] .dex-shell [data-deck-window-controls] .dh-cap-btn svg {
+  display: block; width: var(--dex-role-cap-btn-icon, 11px); height: var(--dex-role-cap-btn-icon, 11px);
+  margin: 0; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
+}
+:root[data-dsc-skin] .dex-shell [data-deck-window-controls] .dh-cap-btn .dh-eye { margin: 0; display: grid; place-items: center; }
 :root[data-dsc-skin] .dex-shell [data-deck-window-controls] .dh-cap-btn:hover { background: var(--dex-role-cap-btn-hover); color: var(--dex-role-cap-btn-ink); }
 :root[data-dsc-skin] .dex-shell [data-deck-window-controls] .dh-cap-btn:active { box-shadow: var(--dex-role-btn-bevel-in); }
 :root[data-dsc-skin] .dex-shell [data-deck-window-controls] .dh-cap-btn.close:hover { background: var(--dex-role-cap-btn-close); color: var(--dex-role-cap-btn-close-ink); }
@@ -88,14 +95,18 @@
 }
 :root[data-dsc-skin] .dex-btn:hover { background: var(--dex-role-btn-hover); color: var(--dex-role-btn-hover-ink); }
 :root[data-dsc-skin] .dex-btn:active, :root[data-dsc-skin] .dex-btn[aria-pressed="true"] { background: var(--dex-role-btn-active); box-shadow: var(--dex-role-btn-bevel-in); }
-:root[data-dsc-skin] .dex-btn.is-primary { background: var(--dex-role-btn-primary); color: var(--dex-role-btn-primary-ink); border-color: var(--dex-role-btn-primary-edge); }
-:root[data-dsc-skin] .dex-btn.is-primary:hover { background: var(--dex-role-btn-primary-hover); }
+:root[data-dsc-skin] .dex-btn.is-primary { background: var(--dex-role-cta-bg, var(--dex-role-btn-primary)); color: var(--dex-role-cta-ink, var(--dex-role-btn-primary-ink)); border-color: var(--dex-role-cta-border, var(--dex-role-btn-primary-edge)); box-shadow: var(--dex-role-cta-inset, none); }
+:root[data-dsc-skin] .dex-btn.is-primary:hover { background: var(--dex-role-cta-bg-hover, var(--dex-role-btn-primary-hover)); }
 :root[data-dsc-skin] .dex-field {
-  background: var(--dex-role-field); color: var(--dex-role-field-ink);
+  background: var(--dex-role-field); color: var(--dex-role-field-ink); caret-color: var(--dex-input-caret);
   border: var(--dex-role-edge-w) solid var(--dex-role-field-edge); border-radius: var(--dex-role-field-radius);
   box-shadow: var(--dex-role-field-bevel); font-family: var(--dex-role-font);
 }
 :root[data-dsc-skin] .dex-field:focus { outline: none; border-color: var(--dex-role-field-focus); }
+:root[data-dsc-skin] :where(input, textarea) { caret-color: var(--dex-input-caret); }
+:root[data-dsc-skin] :where(input, textarea)::placeholder { color: var(--dex-input-placeholder); opacity: 1; }
+:root[data-dsc-skin] :where(input, textarea)::selection { background: var(--dex-input-selection-bg); color: var(--dex-input-selection-ink); }
+:root[data-dsc-skin] :where(input, textarea):disabled { background: var(--dex-input-disabled-bg); color: var(--dex-input-disabled-ink); cursor: not-allowed; }
 :root[data-dsc-skin] .dex-tabs > button, :root[data-dsc-skin] .dex-tab {
   background: var(--dex-role-tab); color: var(--dex-role-tab-ink);
   border: var(--dex-role-edge-w) solid var(--dex-role-tab-edge); border-bottom: 0; border-radius: var(--dex-role-tab-radius);
@@ -142,4 +153,502 @@
   border: var(--dex-role-stamp-border) var(--dex-role-stamp-ink, var(--cab, var(--dex-role-mute)));
   border-radius: var(--dex-role-stamp-radius); box-shadow: var(--dex-role-stamp-shadow);
   font: 11px var(--dex-role-stamp-font); letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(var(--dex-role-stamp-rot));
+}
+
+/* ==========================================================================
+ * Rosewood OS · Option 1 Shared ROM Chrome & Clean Canvas Contract (v2)
+ * Styled exclusively through --dex-role-* tokens so ONE .dsc pack styles
+ * Rosewood OS and every ROM coherently (Orbital Obsidian, Solar Alabaster,
+ * VOSS, Terminal Phosphor, Detective, and community packs).
+ * ========================================================================== */
+
+/* Hosted mode: hide standalone inner app header so there is zero double chrome */
+html[data-rosewood-hosted="true"] [data-rw-standalone-header],
+html[data-rosewood-hosted="true"] #deck-host-caption {
+  display: none !important;
+}
+
+/* ---------- 1. Single Unified Top Bar (.rw-win-bar) ---------- */
+.rw-win-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 0 10px 0 12px;
+  background: var(--dex-role-bar, #13161D);
+  color: var(--dex-role-bar-ink, #EFECE4);
+  border-bottom: var(--dex-role-edge-w, 1px) solid var(--dex-role-bar-edge, rgba(255,255,255,0.07));
+  user-select: none;
+  -webkit-user-select: none;
+  box-sizing: border-box;
+}
+.rw-win-bar::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--dex-role-win-beam, none);
+  pointer-events: none;
+}
+
+.rw-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.rw-cart-btn:hover,
+.rw-cart-btn[aria-expanded="true"] {
+  background: var(--dex-role-hover, rgba(223,180,96,0.12));
+  border-color: var(--dex-role-edge-soft, rgba(255,255,255,0.12));
+}
+.rw-cart-btn:focus-visible {
+  outline: 2px solid var(--dex-role-btn-primary, var(--dex-accent));
+  outline-offset: 1px;
+}
+.rw-cart-btn img,
+.rw-cart-btn svg {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.rw-win-title {
+  font-family: var(--dex-role-font, system-ui, sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--dex-role-bar-ink, #EFECE4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rw-win-drag {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 16px;
+}
+
+.rw-win-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.rw-win-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dex-role-bar-ink, #EFECE4);
+  opacity: 0.78;
+  cursor: pointer;
+  transition: background 110ms ease, opacity 110ms ease, color 110ms ease;
+}
+.rw-win-ctrl:hover {
+  opacity: 1;
+  background: var(--dex-role-hover, rgba(255,255,255,0.08));
+}
+.rw-win-ctrl[data-act="close"]:hover {
+  background: var(--dex-cap-close, #B84C42);
+  color: var(--dex-cap-close-ink, #FFFDF8);
+  opacity: 1;
+}
+.rw-win-ctrl svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+  pointer-events: none;
+}
+
+/* ---------- 2. Compact Floating Menus ([data-dsc-role="menu"]) ---------- */
+[data-dsc-role="menu"] {
+  position: fixed;
+  z-index: 99990;
+  min-width: 196px;
+  padding: 6px;
+  background: var(--dex-role-menu, #161A24);
+  color: var(--dex-role-menu-ink, var(--dex-role-ink, #EFECE4));
+  border: var(--dex-role-edge-w, 1px) solid var(--dex-role-menu-edge, var(--dex-role-edge-soft));
+  border-radius: var(--dex-role-menu-radius, 11px);
+  box-shadow: var(--dex-role-menu-shadow, 0 20px 48px rgba(0,0,0,0.45));
+  font-family: var(--dex-role-font, system-ui, sans-serif);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+[data-dsc-role="menu"][hidden] {
+  display: none !important;
+}
+.rw-menu-head {
+  padding: 5px 10px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dex-role-mute, #8B93A0);
+  user-select: none;
+}
+.rw-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.rw-menu-item:hover:not(:disabled),
+.rw-menu-item:focus-visible:not(:disabled),
+.rw-menu-item.is-open {
+  background: var(--dex-role-menu-hover, var(--dex-role-select));
+  outline: none;
+}
+.rw-menu-item.is-selected {
+  background: var(--dex-role-select);
+  font-weight: 600;
+}
+.rw-menu-item:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.rw-menu-item .rw-menu-ico {
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+.rw-menu-item .rw-menu-arrow {
+  margin-left: auto;
+  opacity: 0.65;
+  font-size: 11px;
+}
+.rw-menu-sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--dex-role-menu-sep, var(--dex-role-edge-soft));
+}
+.rw-swatch-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.rw-swatch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(128,128,128,0.35);
+  display: inline-block;
+}
+
+/* ---------- 3. Option 1 Two-Pane Body (.rw-body / .rw-rail / .rw-canvas) ---------- */
+.rw-body {
+  display: grid;
+  grid-template-columns: var(--rw-rail-w, 248px) minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--dex-role-app, #0E1015);
+  color: var(--dex-role-ink, #EFECE4);
+}
+.rw-body.is-rail-shut {
+  grid-template-columns: minmax(0, 1fr);
+}
+.rw-body.is-rail-shut .rw-rail {
+  display: none;
+}
+
+.rw-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--dex-role-panel, #11141B);
+  border-right: var(--dex-role-edge-w, 1px) solid var(--dex-role-edge-soft, rgba(255,255,255,0.07));
+  overflow: hidden;
+}
+
+.rw-rail-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  flex: 0 0 auto;
+}
+
+.rw-rail-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  background: var(--dex-role-field, #0B0D13);
+  color: var(--dex-role-field-ink, var(--dex-role-ink));
+  border: var(--dex-role-edge-w, 1px) solid var(--dex-role-field-edge, var(--dex-role-edge-soft));
+  border-radius: var(--dex-role-radius-ctrl, 9px);
+  box-sizing: border-box;
+}
+.rw-rail-search:focus-within {
+  border-color: var(--dex-role-field-focus, var(--dex-role-btn-primary));
+}
+.rw-rail-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  padding: 0;
+}
+.rw-rail-search input::placeholder {
+  color: var(--dex-role-field-placeholder, var(--dex-role-mute));
+}
+
+.rw-rail-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dex-role-mute);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.rw-rail-toggle:hover {
+  background: var(--dex-role-hover);
+  color: var(--dex-role-ink);
+}
+
+.rw-rail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 10px 12px;
+}
+
+.rw-rail-section {
+  padding: 8px 8px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dex-role-mute);
+  user-select: none;
+}
+
+.rw-place-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rw-place-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dex-role-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.rw-place-row:hover {
+  background: var(--dex-role-hover);
+}
+.rw-place-row.is-active {
+  background: var(--dex-role-select);
+  color: var(--dex-role-select-ink, var(--dex-role-ink));
+  font-weight: 600;
+}
+.rw-place-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.rw-rail-foot {
+  flex: 0 0 auto;
+  padding: 10px 12px 12px;
+  border-top: var(--dex-role-edge-w, 1px) solid var(--dex-role-edge-soft);
+}
+.rw-rail-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dex-role-mute);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.rw-rail-add:hover {
+  background: var(--dex-role-hover);
+  color: var(--dex-role-ink);
+}
+
+/* ---------- 4. Spacious Editorial Canvas (.rw-canvas) ---------- */
+.rw-canvas {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 36px 44px;
+  background: var(--dex-role-app, #0E1015);
+  color: var(--dex-role-ink, #EFECE4);
+  box-sizing: border-box;
+}
+
+.rw-canvas-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: var(--dex-role-edge-w, 1px) solid var(--dex-role-edge-soft);
+}
+
+.rw-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--dex-role-mute);
+}
+.rw-crumb button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.rw-crumb button:hover {
+  color: var(--dex-role-ink);
+  text-decoration: underline;
+}
+
+.rw-canvas-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--dex-role-ink);
+  word-break: break-word;
+}
+.rw-canvas-sub {
+  margin: 5px 0 0;
+  font-family: var(--dex-role-font-mono, monospace);
+  font-size: 12px;
+  color: var(--dex-role-mute);
+}
+
+.rw-canvas-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding-top: 4px;
+}
+
+/* Single Primary CTA (.rw-btn-primary) */
+.rw-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 18px;
+  border: var(--dex-role-edge-w, 1px) solid var(--dex-role-cta-border, var(--dex-role-btn-primary-edge, var(--dex-role-btn-primary)));
+  border-radius: var(--dex-role-radius-ctrl, 9px);
+  background: var(--dex-role-cta-bg, var(--dex-role-btn-primary, #DFB460));
+  color: var(--dex-role-cta-ink, var(--dex-role-btn-primary-ink, #151310));
+  box-shadow: var(--dex-role-cta-inset, none);
+  font-family: var(--dex-role-font, system-ui, sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 110ms ease, background 110ms ease;
+}
+.rw-btn-primary:hover {
+  background: var(--dex-role-cta-bg-hover, var(--dex-role-btn-primary-hover, var(--dex-role-btn-primary)));
+}
+
+/* Quiet Overflow Trigger (.rw-overflow-btn) */
+.rw-overflow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: var(--dex-role-edge-w, 1px) solid var(--dex-role-btn-edge, var(--dex-role-edge-soft));
+  border-radius: var(--dex-role-radius-ctrl, 9px);
+  background: var(--dex-role-btn, transparent);
+  color: var(--dex-role-btn-ink, var(--dex-role-ink));
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 110ms ease, border-color 110ms ease;
+}
+.rw-overflow-btn:hover,
+.rw-overflow-btn[aria-expanded="true"] {
+  background: var(--dex-role-btn-hover, var(--dex-role-hover));
 }
