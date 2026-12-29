@@ -387,6 +387,12 @@ body {
   color: var(--mira-dim);
   margin: 0;
 }
+/* .mide-field input uses flex: 1 for horizontal fields; in this column form that shrinks the height to 17px. */
+.rw-inline-form .mide-field input {
+  flex: 0 0 30px;
+  min-height: 30px;
+  align-self: stretch;
+}
 .rw-inline-form input {
   width: 100%;
   box-sizing: border-box;
@@ -1015,14 +1021,16 @@ body {
     box-shadow: var(--dex-role-toast-shadow, 0 8px 24px rgba(0, 0, 0, 0.35));
   }
   .mide:not(.is-rail-shut) > .rw-canvas { margin-left: 48px; }
-  .rw-canvas { max-width: 100%; overflow: hidden; box-sizing: border-box; }
-  .rw-canvas-head {
+  .mide .rw-canvas { flex: 1 1 0; width: 0; max-width: 100%; overflow: hidden; box-sizing: border-box; padding: 0 4px; }
+  .mide.is-rail-shut .rw-canvas { width: 0; }
+  .rw-canvas .rw-canvas-head {
     flex-wrap: wrap;
     height: auto;
     min-height: 48px;
     flex: 0 0 auto;
     gap: 2px 6px;
     padding: 6px 8px;
+    margin: 0;
   }
   .rw-face-tabs { flex: 0 0 auto; order: 0; }
   .rw-face-tabs .readme-tab { padding: 0 8px; }

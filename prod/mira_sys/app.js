@@ -434,7 +434,8 @@
         if (bar) bar.textContent = sky ? "Page · Sky" : txt ? "Page · Text" : "Page · Markdown";
         edHdr.setValue(j.headers); edMd.setValue(j.markdown);
         edHdr.clearHistory(); edMd.clearHistory();
-        setFace("page"); markOpen(); status("Opened " + rel); pvSoon();
+        setFace("page"); markOpen();
+        if (narrowRail.matches && railOpen()) setRail(false); status("Opened " + rel); pvSoon();
         broadcastActive(page.cabinetPath || "");
       });
     };
@@ -470,6 +471,7 @@
         edCss.setValue(j.text); edCss.clearHistory();
         $("#sheetBar").textContent = "Sheet · " + rel + (/\.viz$/i.test(rel) ? " (plain CSS)" : "");
         setFace("css"); renderCoatPalette(); markOpen(); status("Opened " + rel);
+        if (narrowRail.matches && railOpen()) setRail(false);
       });
     };
     if (sheetDirty()) {
@@ -1582,6 +1584,50 @@
     }
     if (e.key === "Escape" && !$("#binForm").hidden) { setBinForm(false); }
   });
+  // Rosewood keeps saved window sizes when the desktop shrinks. On a narrow desktop,
+  // use the host's existing maximize action so this editor stays fully visible.
+  if (window.parent !== window && window.IntersectionObserver) {
+    var hostMaximized = null;
+    var autoMaximized = false;
+    var waitingForMax = false;
+    var lastVisible = null;
+    window.addEventListener("message", function (e) {
+      var de = window.__DESK_EMBED, d = e.data;
+      if (!de || e.source !== window.parent || !d || d.desk !== "cc.srf" || d.t !== "state") return;
+      try { if (de.desk && de.desk !== "null" && e.origin !== de.desk) return; } catch (err) { return; }
+      hostMaximized = !!d.max;
+      waitingForMax = false;
+    });
+    function fitHostedWindow() {
+      var de = window.__DESK_EMBED;
+      if (!de || typeof de.post !== "function" || waitingForMax) return;
+      if (autoMaximized) {
+        if (window.innerWidth > 720) {
+          autoMaximized = false;
+          if (hostMaximized) { waitingForMax = true; de.post("max", {}); }
+        }
+        return;
+      }
+      if (!lastVisible || hostMaximized === true) return;
+      var visibleW = lastVisible.width;
+      var clipped = visibleW > 0 && visibleW < lastVisible.fullWidth - 8;
+      if (clipped && visibleW <= 720) {
+        autoMaximized = true;
+        waitingForMax = true;
+        de.post("max", {});
+      }
+    }
+    var visibilitySteps = [];
+    for (var vi = 0; vi <= 100; vi++) visibilitySteps.push(vi / 100);
+    new IntersectionObserver(function (entries) {
+      var en = entries[entries.length - 1];
+      if (!en || !en.isIntersecting) return;
+      lastVisible = { width: en.intersectionRect.width, fullWidth: en.boundingClientRect.width };
+      fitHostedWindow();
+    }, { threshold: visibilitySteps }).observe(document.body);
+    window.addEventListener("resize", function () { setTimeout(fitHostedWindow, 0); });
+  }
+
   reportDriveDirty();
   window.addEventListener("beforeunload", function (e) { if (pageDirty() || sheetDirty()) { e.preventDefault(); e.returnValue = ""; } });
 })();
