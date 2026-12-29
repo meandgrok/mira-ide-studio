@@ -37,6 +37,20 @@
       "sheets",
       "read-sheet",
       "preview-check"
+    ],
+    "views": [],
+    "writes": [
+      "write-page",
+      "new-file",
+      "new-folder",
+      "rename",
+      "write-sheet",
+      "new-sheet"
+    ],
+    "owner_only": [
+      "trash",
+      "add-bin",
+      "remove-bin"
     ]
   }
 }

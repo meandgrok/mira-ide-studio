@@ -71,13 +71,13 @@ def _read_arg_text(inline: str | None, file_path: str | None) -> str | None:
 
 
 def _tree_walk(root: Path, rel: str, max_depth: int, depth: int = 0) -> list[dict[str, Any]]:
-    if depth > max_depth:
+    if depth >= max_depth:
         return []
     out: list[dict[str, Any]] = []
     for it in srv.list_dir(root, rel):
         entry: dict[str, Any] = {"name": it["name"], "rel": it["rel"], "kind": it["kind"], "depth": depth}
         out.append(entry)
-        if it["kind"] == "dir" and depth < max_depth:
+        if it["kind"] == "dir" and depth + 1 < max_depth:
             out.extend(_tree_walk(root, it["rel"], max_depth, depth + 1))
     return out
 
@@ -120,6 +120,8 @@ def cmd_ls(args: argparse.Namespace) -> int:
 
 def cmd_tree(args: argparse.Namespace) -> int:
     idx, row, root = _resolve_bin(args.bin)
+    if args.depth < 0:
+        return _fail("--depth must be 0 or greater.", args.json, code=2)
     items = _tree_walk(root, args.rel or "", args.depth)
     plain = "\n".join(f"{'  ' * it['depth']}{it['name']}{'/' if it['kind'] == 'dir' else ''} ({it['kind']})" for it in items) or "(empty)"
     return _emit({"ok": True, "bin": idx, "name": row["name"], "items": items}, args.json, plain)
@@ -155,7 +157,12 @@ def cmd_write_page(args: argparse.Namespace) -> int:
     new_m = _read_arg_text(args.markdown, args.markdown_file)
     if new_h is None and new_m is None:
         return _fail("Provide --headers/--headers-file and/or --markdown/--markdown-file.", args.json, code=2)
-    want_sha = args.sha if args.sha else cur_sha
+    if args.force and args.sha is not None:
+        return _fail("Pass either --sha or --force, not both.", args.json, code=2)
+    if not args.force and not args.sha:
+        return _fail(f"{args.rel} was not changed: write-page needs --sha to overwrite an existing page.", args.json, code=1,
+                     hint="Run 'mide read-page' with --json and pass its sha with --sha, or pass --force only to deliberately overwrite the page.")
+    want_sha = cur_sha if args.force else args.sha
     joined = srv.join_page(cur_h if new_h is None else new_h, cur_m if new_m is None else new_m)
     res = srv.guarded_write(f, want_sha, joined)
     if res.get("_code") == 409:
@@ -165,9 +172,20 @@ def cmd_write_page(args: argparse.Namespace) -> int:
     return _emit(data, args.json, f"Saved {row['name']} / {args.rel} (sha: {res['sha'][:12]})")
 
 
+def _duplicate(res: dict, args: argparse.Namespace, action: str) -> int | None:
+    if res.get("_code") == 409 or res.get("error"):
+        path = res.get("path") or ""
+        message = f"Cannot {action}: {path} already exists." if path else str(res.get("error"))
+        return _fail(message, args.json, code=1, hint="Choose a different name. Nothing was overwritten.")
+    return None
+
+
 def cmd_new_file(args: argparse.Namespace) -> int:
     idx, row, root = _resolve_bin(args.bin)
     res = srv.fs_new(root, args.dir or "", args.name, folder=False, ext=args.ext or "")
+    err = _duplicate(res, args, "create file")
+    if err is not None:
+        return err
     data = {"ok": True, "bin": idx, **res}
     return _emit(data, args.json, f"Created {row['name']} / {res['rel']} ({res['kind']})")
 
@@ -175,6 +193,9 @@ def cmd_new_file(args: argparse.Namespace) -> int:
 def cmd_new_folder(args: argparse.Namespace) -> int:
     idx, row, root = _resolve_bin(args.bin)
     res = srv.fs_new(root, args.dir or "", args.name, folder=True)
+    err = _duplicate(res, args, "create folder")
+    if err is not None:
+        return err
     data = {"ok": True, "bin": idx, **res}
     return _emit(data, args.json, f"Created folder {row['name']} / {res['rel']}")
 
@@ -182,6 +203,9 @@ def cmd_new_folder(args: argparse.Namespace) -> int:
 def cmd_rename(args: argparse.Namespace) -> int:
     idx, row, root = _resolve_bin(args.bin)
     res = srv.fs_rename(root, args.rel, args.new_name)
+    err = _duplicate(res, args, "rename " + args.rel)
+    if err is not None:
+        return err
     data = {"ok": True, "bin": idx, **res}
     return _emit(data, args.json, f"Renamed {res['from']} -> {res['rel']}")
 
@@ -318,7 +342,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--headers-file", help="Path to file containing YAML headers")
     sp.add_argument("--markdown", help="Markdown/Sky body text")
     sp.add_argument("--markdown-file", help="Path to file containing Markdown/Sky body")
-    sp.add_argument("--sha", help="Expected sha256 from read-page (refuses if changed on disk)")
+    sp.add_argument("--sha", help="Required unless --force: expected sha256 from read-page (refuses if changed on disk)")
+    sp.add_argument("--force", action="store_true", help="Deliberately overwrite the existing page without --sha")
     sp.add_argument("--by", help="Bot or author name for receipt attribution")
 
     sp = add_sub("new-file", "Create a new file inside a bin", cmd_new_file)

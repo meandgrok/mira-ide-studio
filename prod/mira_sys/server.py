@@ -501,7 +501,7 @@ def fs_new(root: Path, dir_rel: str, name: str, folder: bool, ext: str = "") -> 
     suf = "" if folder else target.suffix.lower()
     with FS_LOCK:
         if target.exists():
-            return {"_code": 409, "error": f"{n} is already there"}
+            return {"_code": 409, "error": f"{fs_rel(root, target)} is already there", "path": fs_rel(root, target)}
         if folder:
             target.mkdir()
         elif suf == ".rosedoc":  # a rosedoc is a folder X.rosedoc with its page in file.md
@@ -529,7 +529,7 @@ def fs_rename(root: Path, rel: str, name: str) -> dict:
         return {"ok": True, "rel": fs_rel(root, src), "from": fs_rel(root, src)}
     with FS_LOCK:
         if dst.exists() and not (dst.name.lower() == src.name.lower() and os.path.samefile(src, dst)):
-            return {"_code": 409, "error": f"{n} is already there - nothing was overwritten"}
+            return {"_code": 409, "error": f"{fs_rel(root, dst)} is already there - nothing was overwritten", "path": fs_rel(root, dst)}
         os.rename(src, dst)
     return {"ok": True, "rel": fs_rel(root, dst), "from": fs_rel(root, src)}
 
