@@ -27,6 +27,8 @@
   function fieldOf(t) {
     if (t && t.nodeType !== 1) t = t.parentElement;
     if (!t || !t.tagName) return null;
+    var wrapper = t.closest && t.closest(".CodeMirror");
+    if (wrapper && wrapper.CodeMirror) return wrapper;
     if (t.tagName === "TEXTAREA") return t;
     if (t.tagName === "INPUT") return TEXT_TYPES.test(String(t.getAttribute("type") || "").toLowerCase()) ? t : null;
     if (t.isContentEditable) {
@@ -37,7 +39,12 @@
     return null;
   }
   function isBox(f) { return f.tagName === "INPUT" || f.tagName === "TEXTAREA"; }
-  function canEdit(f) { return isBox(f) ? !f.readOnly && !f.disabled : f.isContentEditable; }
+  function editorOf(f) { return f && f.classList && f.classList.contains("CodeMirror") ? f.CodeMirror : null; }
+  function canEdit(f) {
+    var ed = editorOf(f);
+    if (ed) return !ed.getOption("readOnly");
+    return isBox(f) ? !f.readOnly && !f.disabled : f.isContentEditable;
+  }
 
   // ---------- the word under the pointer ----------
   function wordAt(text, at) {
@@ -73,6 +80,38 @@
   function spotOf(f, e) {
     var spot = { f: f, word: null };
     var byKey = !e.clientX && !e.clientY;
+    var ed = editorOf(f);
+    if (ed) {
+      var source = ed.getTextArea ? ed.getTextArea() : null;
+      spot.ed = ed;
+      spot.doc = ed.getDoc();
+      spot.selection = ed.listSelections();
+      spot.selected = ed.somethingSelected();
+      spot.spelling = !!(source && source.spellcheck && source.getAttribute("spellcheck") !== "false");
+      var from = ed.getCursor("from"), to = ed.getCursor("to");
+      if (spot.selected && from.line === to.line) {
+        var whole = wordAt(ed.getLine(from.line), from.ch);
+        if (whole && whole.s === from.ch && whole.e === to.ch) {
+          spot.word = { line: from.line, s: whole.s, e: whole.e, w: whole.w };
+        }
+      } else if (!spot.selected) {
+        var target = e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement);
+        if (byKey || (target && target.closest(".CodeMirror-lines"))) {
+          var pos = byKey ? ed.getCursor() : ed.coordsChar({ left: e.clientX, top: e.clientY }, "char");
+          var editorWord = wordAt(ed.getLine(pos.line) || "", pos.ch);
+          if (editorWord && !byKey) {
+            // Clicking empty space beyond the end of a short line is not a click on its last word.
+            var left = ed.charCoords({ line: pos.line, ch: editorWord.s }, "window");
+            var right = ed.charCoords({ line: pos.line, ch: editorWord.e }, "window");
+            if ((Math.abs(e.clientY - (left.top + left.bottom) / 2) > Math.abs(left.bottom - left.top) &&
+                 Math.abs(e.clientY - (right.top + right.bottom) / 2) > Math.abs(right.bottom - right.top)) ||
+                (left.top === right.top && (e.clientX < left.left - 2 || e.clientX > right.left + 2))) editorWord = null;
+          }
+          if (editorWord) spot.word = { line: pos.line, s: editorWord.s, e: editorWord.e, w: editorWord.w };
+        }
+      }
+      return spot;
+    }
     if (isBox(f)) {
       var a = f.selectionStart, b = f.selectionEnd;
       spot.sel = [a, b];
@@ -190,6 +229,11 @@
   // ---------- editing ----------
   function restore(spot) {
     var f = spot.f;
+    if (spot.ed) {
+      spot.ed.focus();
+      if (spot.ed.getDoc() === spot.doc) spot.ed.setSelections(spot.selection);
+      return;
+    }
     try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
     if (isBox(f)) { if (spot.sel && spot.sel[0] != null) f.setSelectionRange(spot.sel[0], spot.sel[1]); return; }
     if (spot.range) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(spot.range); }
@@ -211,6 +255,16 @@
   }
   function replaceWord(spot, text) {
     var f = spot.f, w = spot.word;
+    if (spot.ed) {
+      var editor = spot.ed;
+      var start = { line: w.line, ch: w.s }, end = { line: w.line, ch: w.e };
+      if (canEdit(f) && editor.getDoc() === spot.doc && editor.getRange(start, end) === w.w) {
+        editor.replaceRange(text, start, end, "spell");
+        editor.setCursor({ line: w.line, ch: w.s + text.length });
+      }
+      editor.focus();
+      return;
+    }
     try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
     if (isBox(f)) f.setSelectionRange(w.s, w.e);
     else {
@@ -221,10 +275,24 @@
     insert(f, text);
   }
   function hasSel(spot) {
+    if (spot.ed) return !!spot.selected;
     if (isBox(spot.f)) return !!spot.sel && spot.sel[0] !== spot.sel[1];
     return !!spot.range && !spot.range.collapsed;
   }
+  function editorInsert(spot, text) {
+    if (!spot.ed || !canEdit(spot.f)) return;
+    restore(spot);
+    spot.ed.replaceSelection(text, "end", "paste");
+    spot.ed.focus();
+  }
   function paste(spot) {
+    if (spot.ed) {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { restore(spot); say("Press Ctrl+V to paste here"); return; }
+      navigator.clipboard.readText().then(function (t) {
+        if (t) editorInsert(spot, t);
+      }, function () { restore(spot); say("Press Ctrl+V to paste here"); });
+      return;
+    }
     if (!navigator.clipboard || !navigator.clipboard.readText) { restore(spot); say("Press Ctrl+V to paste here"); return; }
     navigator.clipboard.readText().then(function (t) {
       restore(spot);
@@ -233,6 +301,7 @@
   }
   function selectAll(spot) {
     var f = spot.f;
+    if (spot.ed) { spot.ed.focus(); spot.ed.execCommand("selectAll"); return; }
     try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
     if (isBox(f)) { f.select(); return; }
     var r = document.createRange(); r.selectNodeContents(f);
@@ -338,11 +407,29 @@
     menu.style.left = Math.max(pad, Math.min(x, window.innerWidth - box.width - pad)) + "px";
     menu.style.top = Math.max(pad, Math.min(y, window.innerHeight - box.height - pad)) + "px";
   }
+  function editorCutCopy(spot, cut) {
+    restore(spot);
+    var ed = spot.ed, text = ed.getSelection();
+    if (!text) return;
+    function remove() {
+      if (cut && canEdit(spot.f) && ed.getDoc() === spot.doc && ed.getSelection() === text)
+        ed.replaceSelection("", "end", "cut");
+      ed.focus();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(remove, function () {
+        restore(spot);
+        say(cut ? "Press Ctrl+X to cut here" : "Press Ctrl+C to copy here");
+      });
+    } else {
+      say(cut ? "Press Ctrl+X to cut here" : "Press Ctrl+C to copy here");
+    }
+  }
   function editItems(spot) {
     var f = spot.f, on = canEdit(f), sel = hasSel(spot), secret = f.tagName === "INPUT" && /password/i.test(f.type);
     return [
-      { label: "Cut", key: "Ctrl+X", off: !on || !sel || secret, run: function () { restore(spot); document.execCommand("cut"); } },
-      { label: "Copy", key: "Ctrl+C", off: !sel || secret, run: function () { restore(spot); document.execCommand("copy"); } },
+      { label: "Cut", key: "Ctrl+X", off: !on || !sel || secret, run: function () { if (spot.ed) editorCutCopy(spot, true); else { restore(spot); document.execCommand("cut"); } } },
+      { label: "Copy", key: "Ctrl+C", off: !sel || secret, run: function () { if (spot.ed) editorCutCopy(spot, false); else { restore(spot); document.execCommand("copy"); } } },
       { label: "Paste", key: "Ctrl+V", off: !on, run: function () { paste(spot); } },
       { label: "Select all", key: "Ctrl+A", run: function () { selectAll(spot); } }
     ];
@@ -364,7 +451,7 @@
   }
   function wantsSpelling(spot) {
     var f = spot.f;
-    return !!spot.word && canEdit(f) && f.spellcheck !== false && !(f.tagName === "INPUT" && /password|email|url/i.test(f.type));
+    return !!spot.word && canEdit(f) && (spot.ed ? spot.spelling : f.spellcheck !== false) && !(f.tagName === "INPUT" && /password|email|url/i.test(f.type));
   }
   function open(f, e) {
     css();
