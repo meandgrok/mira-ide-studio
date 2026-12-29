@@ -6,6 +6,12 @@
 
 By Dani and Grok · ALICE_BOX ([alicebox.io](https://alicebox.io), [dani@alicebox.io](mailto:dani@alicebox.io)), shared as part of [me & grok](https://github.com/meandgrok).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/miraide-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/miraide-light.png">
+  <img alt="miraIDE editing the Evening Tea poem in the Moonpetal Tea House project folder." src="docs/screenshots/miraide-light.png" width="100%">
+</picture>
+
 ## What MIRA IDE is
 
 MIRA IDE (`mira.ide`) is a standalone local studio for the pages and shared styles of Pocket ROMs and small sites. It runs as a local server on `127.0.0.1` and opens in your browser. There is no build step, no CDN and no runtime dependency beyond the Python standard library.
